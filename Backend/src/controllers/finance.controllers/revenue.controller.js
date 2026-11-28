@@ -4,8 +4,12 @@ export const createRevenue = async (req, res) => {
   try {
     const {
       title,
+      receivedFrom,
+      referenceNumber,
       description,
       amount,
+      currency,
+      depositTo,
       category,
       paymentMethod,
       revenueDate,
@@ -29,8 +33,12 @@ export const createRevenue = async (req, res) => {
 
     const revenue = await Revenue.create({
       title,
+      receivedFrom,
+      referenceNumber,
       description,
       amount: revenueAmount,
+      currency,
+      depositTo,
       category,
       paymentMethod,
       revenueDate,
