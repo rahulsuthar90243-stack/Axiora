@@ -8,6 +8,16 @@ const expenseSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
+    vendor: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    referenceNumber: {
+      type: String,
+      trim: true,
+      default: "",
+    },
 
     description: {
       type: String,
@@ -20,6 +30,15 @@ const expenseSchema = new mongoose.Schema(
       required: true,
       min: 0,
     },
+    amountBeforeTax: {
+      type: Number,
+      min: 0,
+    },
+    taxRate: {
+      type: Number,
+      min: 0,
+      default: 0,
+    },
 
     category: {
       type: String,
@@ -31,6 +50,16 @@ const expenseSchema = new mongoose.Schema(
       type: String,
       enum: ["cash", "card", "bank_transfer", "upi", "other"],
       default: "other",
+    },
+    paidFrom: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    paymentStatus: {
+      type: String,
+      enum: ["paid", "pending", "partially_paid"],
+      default: "pending",
     },
 
     expenseDate: {
