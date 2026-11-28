@@ -6,10 +6,16 @@ export const createExpense = async (req, res) => {
   try {
     const {
       title,
+      vendor,
+      referenceNumber,
       description,
       amount,
+      amountBeforeTax,
+      taxRate,
       category,
       paymentMethod,
+      paidFrom,
+      paymentStatus,
       expenseDate,
       receiptUrl,
     } = req.body;
@@ -30,10 +36,17 @@ export const createExpense = async (req, res) => {
 
     const expense = await Expense.create({
       title,
+      vendor,
+      referenceNumber,
       description,
       amount: Number(amount),
+      amountBeforeTax:
+        amountBeforeTax === undefined ? undefined : Number(amountBeforeTax),
+      taxRate: taxRate === undefined ? 0 : Number(taxRate),
       category,
       paymentMethod,
+      paidFrom,
+      paymentStatus,
       expenseDate,
       receiptUrl,
       createdBy: req.user.id,
