@@ -7,6 +7,16 @@ const revenueSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
+    receivedFrom: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    referenceNumber: {
+      type: String,
+      trim: true,
+      default: "",
+    },
     description: {
       type: String,
       trim: true,
@@ -16,6 +26,18 @@ const revenueSchema = new mongoose.Schema(
       type: Number,
       required: true,
       min: 0.01,
+    },
+    currency: {
+      type: String,
+      uppercase: true,
+      trim: true,
+      enum: ["INR", "USD", "EUR", "GBP"],
+      default: "INR",
+    },
+    depositTo: {
+      type: String,
+      trim: true,
+      default: "",
     },
     category: {
       type: String,
