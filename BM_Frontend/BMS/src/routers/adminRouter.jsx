@@ -13,7 +13,11 @@ import ProjectPage from '../pages/admin/projectsPage/project';
 import TicketManagementPage from '../pages/admin/ticketPage/tickets.jsx';
 import FinanceDashboard from '../pages/admin/financePage/financeDashboard.jsx';
 import InvoicePage from '../pages/admin/financePage/invoicePage/invoice.jsx';
+import PaymentsPage from '../pages/admin/financePage/paymentsPage/paymentsPage.tsx';
+import ExpensesPage from '../pages/admin/financePage/expensesPage/expensesPage.tsx';
+import RevenuesPage from '../pages/admin/financePage/revenuesPage/revenuesPage.tsx';
 import ApiDocs from '../pages/admin/ApiDocs';
+import SettingsPage from '../pages/admin/financePage/settingPage/setting.tsx';
 import { useAuth } from '../context/AuthContext';
 import { ROLES } from '../config/navigationConfig';
 const Placeholder = ({ name }) => <div>{name} page under construction.</div>;
@@ -63,11 +67,11 @@ export default createRoutesFromElements(
       <Route id="admin-tickets" path="tickets" element={<TicketManagementPage />} />
       <Route id="admin-finance-dashboard" path="finance/dashboard" element={<FinanceDashboard />} />
       <Route id="admin-finance-invoices" path="finance/invoices" element={<InvoicePage />} />
-      <Route id="admin-finance-payments" path="finance/payments" element={<Placeholder name="Payments" />} />
-      <Route id="admin-finance-expenses" path="finance/expenses" element={<Placeholder name="Expenses" />} />
-      <Route id="admin-finance-revenue" path="finance/revenue" element={<Placeholder name="Revenue" />} />
+      <Route id="admin-finance-payments" path="finance/payments" element={<PaymentsPage />} />
+      <Route id="admin-finance-expenses" path="finance/expenses" element={<ExpensesPage />} />
+      <Route id="admin-finance-revenue" path="finance/revenue" element={<RevenuesPage />} />
       <Route id="admin-finance-reports" path="finance/reports" element={<Placeholder name="Reports" />} />
-      <Route id="admin-settings" path="settings" element={<Placeholder name="Settings" />} />
+      <Route id="admin-settings" path="settings" element={<SettingsPage />} />
       <Route id="admin-audit-logs" path="audit-logs" element={<Placeholder name="Audit Logs" />} />
       <Route id="admin-api-docs" path="api-docs" element={<ApiDocs />} />
     </Route>
