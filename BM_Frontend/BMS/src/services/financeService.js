@@ -19,7 +19,13 @@ async function apiRequest(endpoint, options = {}) {
       throw new Error(result.message || "Finance API request failed");
     }
 
-    return result.data ?? result.revenues ?? result.expenses ?? result.invoices;
+    return (
+      result.data ??
+      result.user ??
+      result.revenues ??
+      result.expenses ??
+      result.invoices
+    );
   } catch (error) {
     console.error("Finance API request error:", error);
     throw error;
@@ -157,6 +163,17 @@ async function getRevenueExpenseData() {
   return { revenues, expenses };
 }
 
+async function getCurrentProfile(signal) {
+  return apiRequest("/profile", { signal });
+}
+
+async function updateCurrentProfile(userId, profileData) {
+  return apiRequest(`/users/${encodeURIComponent(userId)}`, {
+    method: "PATCH",
+    body: JSON.stringify(profileData),
+  });
+}
+
 export {
   getRevenues,
   createRevenue,
@@ -176,4 +193,6 @@ export {
   getPayments,
   getFinanceDashboardData,
   getRevenueExpenseData,
+  getCurrentProfile,
+  updateCurrentProfile,
 };
