@@ -1,6 +1,7 @@
 import { NavLink, useLocation, useNavigate} from "react-router-dom";
 import { ChevronDown, LogOut } from "lucide-react";
 import { useState } from "react";
+import axioraLogo from "../assets/AXIORA.png";
 import { getNavigationByRole } from "../config/navigationConfig";
 import { useAuth } from "../context/AuthContext";
 
@@ -11,6 +12,7 @@ function Sidebar({ ticketsCount = 0, className = "" }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [expandedGroups, setExpandedGroups] = useState({});
+  const [mobileExpandedGroup, setMobileExpandedGroup] = useState(null);
   
   const handleLogout = async () => {
     await logout();
@@ -19,6 +21,7 @@ function Sidebar({ ticketsCount = 0, className = "" }) {
 
   const role = user?.role?.toLowerCase();
   const navigationItems = getNavigationByRole(role);
+  const isMobileMenuOpen = Boolean(mobileExpandedGroup);
 
   const displayName = user?.username ?? user?.name ?? "User";
   const displayRole = user?.role ?? "";
@@ -31,16 +34,20 @@ function Sidebar({ ticketsCount = 0, className = "" }) {
 
   return (
     <aside
-      className={`flex h-dvh w-[68px] shrink-0 flex-col border-r border-white/10 bg-[#0d1117] text-slate-300 sm:w-[232px] ${className}`}
+      className={`flex h-dvh ${
+        isMobileMenuOpen
+          ? "fixed inset-y-0 left-0 z-50 w-[232px]"
+          : "w-[68px]"
+      } shrink-0 flex-col border-r border-white/10 bg-[#0d1117] text-slate-300 sm:static sm:w-[232px] ${className}`}
       aria-label="Main sidebar"
     >
       {/* Brand */}
       <div className="flex h-[68px] items-center gap-3 border-b border-white/[0.06] px-4 sm:px-5">
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-[9px] bg-[#7c3aed] text-sm font-semibold text-white">
-          W
+        <div className="size-11 shrink-0 overflow-hidden rounded-[9px]">
+          <img src={axioraLogo} alt="AXIORA logo" className="size-full object-cover" />
         </div>
         <div className="hidden min-w-0 sm:block">
-          <p className="truncate text-[13px] font-semibold leading-5 text-white">WorkOS</p>
+          <p className="truncate text-[13px] font-semibold leading-5 text-white">AXIORA</p>
           <p className="truncate text-[11px] leading-4 text-slate-500">WorkOS Platform</p>
         </div>
         <span className="sr-only sm:hidden">WorkOS Platform</span>
@@ -60,6 +67,7 @@ function Sidebar({ ticketsCount = 0, className = "" }) {
               (child) => pathname === child.path || pathname.startsWith(`${child.path}/`)
             );
             const isExpanded = expandedGroups[item.id] ?? childIsActive;
+            const isMobileExpanded = mobileExpandedGroup === item.id;
             const isActive = childIsActive;
 
             return (
@@ -69,14 +77,22 @@ function Sidebar({ ticketsCount = 0, className = "" }) {
                     <button
                       type="button"
                       title={item.label}
-                      aria-expanded={Boolean(isExpanded)}
-                      onClick={() =>
+                      aria-label={item.label}
+                      aria-expanded={isMobileExpanded || Boolean(isExpanded)}
+                      onClick={() => {
+                        if (window.matchMedia("(max-width: 639px)").matches) {
+                          setMobileExpandedGroup((group) =>
+                            group === item.id ? null : item.id
+                          );
+                          return;
+                        }
+
                         setExpandedGroups((groups) => ({
                           ...groups,
                           [item.id]: !isExpanded,
-                        }))
-                      }
-                      className={`group relative flex h-9 w-full items-center gap-3 rounded-[8px] px-3 text-left text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400 ${
+                        }));
+                      }}
+                      className={`group relative flex h-9 w-full cursor-pointer items-center gap-3 rounded-[8px] px-3 text-left text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400 ${
                         isActive
                           ? "bg-[#1c2231] font-medium text-white before:absolute before:inset-y-1 before:left-0 before:w-[3px] before:rounded-full before:bg-[#8b3dff]"
                           : "text-slate-400 hover:bg-white/[0.05] hover:text-slate-100"
@@ -85,17 +101,29 @@ function Sidebar({ ticketsCount = 0, className = "" }) {
                       {Icon && (
                         <Icon className="size-4 shrink-0" strokeWidth={1.7} aria-hidden="true" />
                       )}
-                      <span className="hidden flex-1 truncate sm:block">{item.label}</span>
+                      <span
+                        className={`${
+                          isMobileExpanded ? "block" : "hidden sm:block"
+                        } flex-1 truncate`}
+                      >
+                        {item.label}
+                      </span>
                       <ChevronDown
-                        className={`hidden size-3.5 shrink-0 transition-transform sm:block ${
-                          isExpanded ? "rotate-180" : ""
+                        className={`${
+                          isMobileExpanded ? "block" : "hidden sm:block"
+                        } size-3.5 shrink-0 transition-transform ${
+                          isMobileExpanded || isExpanded ? "rotate-180" : ""
                         }`}
                         strokeWidth={1.7}
                         aria-hidden="true"
                       />
                     </button>
-                    {isExpanded && (
-                      <ul className="hidden space-y-1 pt-1 sm:block">
+                    {(isExpanded || isMobileExpanded) && (
+                      <ul
+                        className={`${
+                          isMobileExpanded ? "space-y-1 pt-1" : "hidden space-y-1 pt-1 sm:block"
+                        }`}
+                      >
                         {item.children.map((child) => {
                           const ChildIcon = child.icon;
                           return (
@@ -103,6 +131,7 @@ function Sidebar({ ticketsCount = 0, className = "" }) {
                               <NavLink
                                 to={child.path}
                                 title={child.label}
+                                onClick={() => setMobileExpandedGroup(null)}
                                 className={({ isActive: childActive }) =>
                                   `group relative flex h-8 w-full items-center gap-3 rounded-[8px] pl-9 pr-3 text-left text-[12px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400 ${
                                     childActive
@@ -170,7 +199,7 @@ function Sidebar({ ticketsCount = 0, className = "" }) {
             aria-label={`Log out ${displayName}`}
             title="Log out"
             onClick={handleLogout}
-            className="ml-auto flex size-7 shrink-0 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-white/[0.06] hover:text-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400 sm:ml-0"
+            className="cursor-pointer ml-auto flex size-7 shrink-0 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-white/[0.06] hover:text-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400 sm:ml-0"
           >
             <LogOut className="size-3.5" strokeWidth={1.7} aria-hidden="true" />
           </button>
