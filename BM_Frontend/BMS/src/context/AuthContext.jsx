@@ -10,7 +10,21 @@ import {
 
 const API_URL = "http://localhost:4000";
 
-const AuthContext = createContext(null);
+/**
+ * @typedef {object} AuthContextValue
+ * @property {object|null} user
+ * @property {string|null} role
+ * @property {boolean} isAuthenticated
+ * @property {boolean} loading
+ * @property {string} authError
+ * @property {(credentials: {email: string, password: string}, options?: {signal?: AbortSignal}) => Promise<unknown>} login
+ * @property {(companyDetails: object) => Promise<unknown>} registerCompany
+ * @property {(details: {username: string, email: string, workspaceCode: string, password: string}) => Promise<unknown>} register
+ * @property {() => Promise<void>} logout
+ */
+const AuthContext = createContext(
+  /** @type {AuthContextValue|null} */ (null),
+);
 
 async function request(path, options = {}) {
   const response = await fetch(`${API_URL}${path}`, {
