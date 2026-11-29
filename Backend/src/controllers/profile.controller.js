@@ -11,7 +11,10 @@ const getProfile = async (req, res) => {
       });
     }
 
-    const user = await userModel.findById(userId).select("-password");
+    const user = await userModel
+      .findById(userId)
+      .select("-password")
+      .populate("companyId", "workspaceCode");
 
     if (!user) {
       return res.status(404).json({
