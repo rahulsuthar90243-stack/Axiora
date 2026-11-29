@@ -6,7 +6,7 @@ WorkOS is a role based workspace for managing users, projects, and support ticke
 
 The current application includes company registration, sign in and registration, role based access, admin user management, project management, ticket management, notifications, and dashboard pages. Some navigation destinations are still placeholders; see [Frontend status](#frontend-status).
 
-![WorkOS business operations platform dashboard and workspace preview](./BM_Frontend/BMS/src/assets/image.png)
+![WorkOS business operations platform dashboard and workspace preview](./BM_Frontend/BMS/src/assets/AXIORAPlatform.png)
 
 
 ## Features
@@ -119,6 +119,7 @@ All routes below are mounted under `/api`. Send JSON request bodies where applic
 | --- | --- | --- | --- |
 | `POST` | `/api/project` | Admin, manager | Create a project. Requires `name`, `manager`, `startDate`, and `dueDate`; accepts `description`, `status`, and `members`. |
 | `PATCH` | `/api/project/:projectId` | Admin, manager | Update project fields. |
+| `DELETE` | `/api/project/:projectId` | Admin, manager | Delete a project; linked tickets are kept. |
 | `GET` | `/api/get/project` | Authenticated | List projects visible to the signed in user. |
 | `GET` | `/api/employees` | Admin, manager, employee | List company employees. |
 | `POST` | `/api/:projectId/members` | Authenticated | Add a project member; body: `{"employeeId":"<user-id>"}`. |
