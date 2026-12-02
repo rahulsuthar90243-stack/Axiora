@@ -18,7 +18,6 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import {
   AlertCircle,
-  CalendarDays,
   Check,
   ChevronDown,
   Filter,
@@ -207,23 +206,23 @@ function TicketCard({
     transition,
     opacity: isDragging ? 0.35 : 1,
   };
+  const dueDate = ticket.dueDate ? new Date(ticket.dueDate) : null;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const isOverdue =
+    dueDate && !Number.isNaN(dueDate.getTime()) && dueDate < today;
 
   return (
     <article
       ref={setNodeRef}
       style={style}
       onClick={() => onOpen(ticket)}
-      className="cursor-pointer rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm transition hover:border-violet-200 hover:shadow-md"
+      className="group cursor-pointer rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm transition hover:border-slate-300 hover:shadow-md"
     >
       <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="text-[11px] font-medium tracking-wide text-slate-400">
-            {getDisplayId(ticket)}
-          </p>
-          <h3 className="mt-1 line-clamp-2 text-sm font-semibold leading-5 text-slate-800">
-            {ticket.title}
-          </h3>
-        </div>
+        <h3 className="min-w-0 line-clamp-2 text-[15px] font-medium leading-[22px] text-slate-900">
+          {ticket.title}
+        </h3>
         {canMove && (
           <button
             type="button"
@@ -231,27 +230,55 @@ function TicketCard({
             {...listeners}
             aria-label={`Drag ${ticket.title}`}
             onClick={(event) => event.stopPropagation()}
-            className="shrink-0 rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-violet-500"
+            className="shrink-0 rounded-md p-1 text-slate-300 opacity-0 transition hover:bg-slate-100 hover:text-slate-600 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-violet-500 group-hover:opacity-100"
           >
             <GripVertical className="size-4" aria-hidden="true" />
           </button>
         )}
       </div>
 
-      <p className="mt-2 line-clamp-2 min-h-9 text-xs leading-[18px] text-slate-500">
-        {ticket.description || "No description provided."}
-      </p>
-
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-        <PriorityBadge priority={getPriority(ticket)} />
-        {ticket.status === "escalated" && (
-          <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-medium text-rose-700">
-            Escalated
-          </span>
+      <div
+        className={`mt-2 flex min-w-0 items-center gap-1.5 text-sm ${
+          isOverdue ? "text-red-600" : "text-slate-700"
+        }`}
+      >
+        <span>{ticket.dueDate ? formatDate(ticket.dueDate) : "No due date"}</span>
+        {isOverdue && (
+          <AlertCircle
+            className="size-3.5 shrink-0"
+            aria-label="Overdue"
+            role="img"
+          />
         )}
       </div>
 
-      <div className="mt-3 space-y-2 border-t border-slate-100 pt-3">
+      <div
+        className="mt-2 flex h-7 min-w-0 items-center gap-1.5 rounded-md border border-violet-300 px-1.5 text-sm text-slate-700"
+        aria-label={`Project: ${getName(ticket.project) || "No project"}`}
+      >
+        <span
+          aria-hidden="true"
+          className="size-3.5 shrink-0 rounded-[3px] bg-violet-500"
+        />
+        <span className="min-w-0 flex-1 truncate">
+          {getName(ticket.project) || "No project"}
+        </span>
+        <ChevronDown
+          className="size-3.5 shrink-0 text-slate-500"
+          aria-hidden="true"
+        />
+      </div>
+
+      <div className="mt-3 flex items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-1.5 text-sm text-slate-700">
+          <span
+            aria-hidden="true"
+            className="flex size-4 shrink-0 items-center justify-center rounded-[3px] border-2 border-blue-500 text-blue-600"
+          >
+            <Check className="size-3" strokeWidth={3} />
+          </span>
+          <span className="truncate">{getDisplayId(ticket)}</span>
+        </div>
         <TicketAssignee
           ticket={ticket}
           canAssign={canAssign}
@@ -261,16 +288,8 @@ function TicketCard({
           getId={getId}
           getName={getName}
           initials={initials}
+          compact
         />
-        <div className="flex min-w-0 items-center justify-between gap-2 text-[11px] text-slate-500">
-          <span className="truncate">
-            {getName(ticket.project) || "No project"}
-          </span>
-          <span className="flex shrink-0 items-center gap-1">
-            <CalendarDays className="size-3" aria-hidden="true" />
-            {ticket.dueDate ? formatDate(ticket.dueDate) : "No due date"}
-          </span>
-        </div>
       </div>
     </article>
   );
@@ -421,6 +440,7 @@ function TicketDrawer({
         assignedTo: form.assignedTo || null,
         dueDate: form.dueDate || null,
       });
+      onClose();
     } catch (saveError) {
       setError(saveError.message || "Unable to update this ticket.");
     }

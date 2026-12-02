@@ -1,13 +1,5 @@
 import { ArrowRight } from "lucide-react";
-
-// Mock data for initial UI development only — pass your own via the `users` prop.
-const MOCK_USERS = [
-  { id: 1, name: "Sarah Chen", email: "sarah.chen@acme.com", role: "Manager", status: "active", joined: "Sep 22, 2026" },
-  { id: 2, name: "Marcus Webb", email: "m.webb@acme.com", role: "Employee", status: "active", joined: "Sep 20, 2026" },
-  { id: 3, name: "Priya Nair", email: "p.nair@acme.com", role: "Employee", status: "pending", joined: "Sep 19, 2026" },
-  { id: 4, name: "James Holloway", email: "j.holloway@acme.com", role: "Manager", status: "active", joined: "Sep 17, 2026" },
-  { id: 5, name: "Aisha Okonkwo", email: "a.okonkwo@acme.com", role: "Employee", status: "inactive", joined: "Sep 15, 2026" },
-];
+import { Link } from "react-router-dom";
 
 const STATUS_STYLES = {
   active: {
@@ -72,17 +64,17 @@ function StatusBadge({ status }) {
  *                  status: "active" | "pending" | "inactive"
  *                  joined: string (shown as-is) or Date
  *  - title:        card heading
- *  - viewAllHref:  link for "View all" (pass null to hide it)
+ *  - viewAllHref:  route for "View all" (pass null to hide it)
  *  - className:    extra classes for the outer card
  *
  * Usage:
  *   <RecentUsers />
- *   <RecentUsers users={users} viewAllHref="/users" />
+ *   <RecentUsers users={users} viewAllHref="/admin/users" />
  */
 export default function RecentUsers({
-  users = MOCK_USERS,
+  users = [],
   title = "Recent Users",
-  viewAllHref = "#",
+  viewAllHref = "/admin/users",
   className = "",
 }) {
   const th =
@@ -96,13 +88,13 @@ export default function RecentUsers({
       <header className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
         <h2 className="text-sm font-semibold text-gray-900 sm:text-base">{title}</h2>
         {viewAllHref !== null && (
-          <a
-            href={viewAllHref}
+          <Link
+            to={viewAllHref}
             className="inline-flex items-center gap-1 text-sm font-medium text-violet-600 hover:text-violet-700"
           >
             View all
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
+          </Link>
         )}
       </header>
 
