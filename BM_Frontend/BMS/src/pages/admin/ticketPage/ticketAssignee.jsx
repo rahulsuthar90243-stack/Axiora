@@ -48,6 +48,7 @@ export default function TicketAssignee({
   getId,
   getName,
   initials,
+  compact = false,
 }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -82,15 +83,22 @@ export default function TicketAssignee({
 
   if (!canAssign) {
     return (
-      <div className="flex min-w-0 items-center gap-2 text-xs text-slate-600">
+      <div
+        className={`flex min-w-0 items-center gap-2 text-xs text-slate-600 ${
+          compact ? "shrink-0" : ""
+        }`}
+        title={getName(ticket.assignedTo)}
+      >
         <AssigneeAvatar
           person={ticket.assignedTo}
           getId={getId}
           getName={getName}
           initials={initials}
-          sizeClass="size-6 text-[9px]"
+          sizeClass={compact ? "size-7 text-[10px]" : "size-6 text-[9px]"}
         />
-        <span className="truncate">{getName(ticket.assignedTo)}</span>
+        <span className={compact ? "sr-only" : "truncate"}>
+          {getName(ticket.assignedTo)}
+        </span>
       </div>
     );
   }
@@ -114,16 +122,21 @@ export default function TicketAssignee({
         aria-haspopup="listbox"
         aria-expanded={pickerOpen}
         aria-label={`Change assignee for ${ticket.title}`}
-        className="flex w-full min-w-0 items-center gap-2 rounded-md text-left text-xs text-slate-600 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-violet-500"
+        className={`flex min-w-0 items-center gap-2 rounded-md text-left text-xs text-slate-600 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-violet-500 ${
+          compact ? "shrink-0" : "w-full"
+        }`}
+        title={getName(ticket.assignedTo)}
       >
         <AssigneeAvatar
           person={ticket.assignedTo}
           getId={getId}
           getName={getName}
           initials={initials}
-          sizeClass="size-6 text-[9px]"
+          sizeClass={compact ? "size-7 text-[10px]" : "size-6 text-[9px]"}
         />
-        <span className="truncate">{getName(ticket.assignedTo)}</span>
+        <span className={compact ? "sr-only" : "truncate"}>
+          {getName(ticket.assignedTo)}
+        </span>
       </button>
       {pickerOpen && (
         <div className="absolute bottom-full left-0 z-30 mb-2 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
