@@ -4,6 +4,8 @@ import customerRoutes from './routers/customerRouter.jsx';
 import managerRoutes from './routers/managerRouter.jsx';
 import employeeRoutes from './routers/employeeRouter.jsx';
 import Register from './pages/auth/Register.jsx';
+import CompanyRegister from './pages/auth/companyRegister.jsx';
+import UserRegister from './pages/auth/UserRegister.jsx';
 import Login from './pages/auth/Login.jsx';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 
@@ -15,7 +17,7 @@ function RoleHomeRedirect() {
   }
 
   if (!user) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/register" replace />;
   }
 
   switch (user.role) {
@@ -45,6 +47,14 @@ const router = createBrowserRouter([
   {
     path: '/register',
     element: <Register />,
+  },
+  {
+    path: '/register/company',
+    element: <CompanyRegister />,
+  },
+  {
+    path: '/register/join',
+    element: <UserRegister />,
   },
   {
     path: '/login',
