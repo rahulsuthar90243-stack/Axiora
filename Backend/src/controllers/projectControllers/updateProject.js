@@ -79,7 +79,15 @@ export const updateProject = async (req, res) => {
       project.status = status;
     }
 
+    // Manager reassignment logic
     if (manager !== undefined) {
+      if (userRole === "manager" && String(manager) !== String(userId)) {
+        return res.status(403).json({
+          success: false,
+          message: "Managers cannot reassign projects to another manager",
+        });
+      }
+
       if (!mongoose.Types.ObjectId.isValid(manager)) {
         return res.status(400).json({
           success: false,
