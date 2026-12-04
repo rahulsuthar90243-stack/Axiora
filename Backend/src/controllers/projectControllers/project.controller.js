@@ -11,6 +11,7 @@ import logActivity from "../../Utils/logActivity.js";
 export const createProject = async (req, res) => {
   try {
     const userId = req.user?.id || req.user?.userid || req.user?._id;
+    const userRole = req.user?.role || req.user?.userRole;
 
     if (!userId) {
       return res.status(401).json({
@@ -52,7 +53,7 @@ export const createProject = async (req, res) => {
     }
 
     // Default manager to logged-in user if they are a manager and manager is not specified
-    const assignedManager = manager || (req.user?.role === "manager" ? userId : null);
+    const assignedManager = userRole === "manager" ? userId : manager;
 
     if (!assignedManager) {
       return res.status(400).json({
@@ -67,9 +68,13 @@ export const createProject = async (req, res) => {
         message: "Invalid manager ID",
       });
     }
-
-    // Verify manager exists in userModel
-    const managerExists = await userModel.findById(assignedManager);
+l
+    // Verify manager exists in userMode
+    const managerExists = await userModel.findOne({
+      _id: assignedManager,
+      companyId: req.user?.companyId,
+      role: "manager",
+    });
     if (!managerExists) {
       return res.status(404).json({
         success: false,
