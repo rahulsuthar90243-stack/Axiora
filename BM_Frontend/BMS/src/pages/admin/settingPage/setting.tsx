@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CheckCircle2, Info, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "../../../../context/AuthContext";
+import { useAuth } from "../../../context/AuthContext";
 import {
   getCurrentProfile,
   updateCurrentProfile,
-} from "../../../../services/financeService.js";
+} from "../../../services/financeService.js";
 import AppearancePreferencesCard, {
   type AppearancePreferences,
   type ThemeMode,
@@ -269,7 +269,7 @@ export default function SettingsPage() {
         updates.email = profile.email.trim();
       }
       if (Object.keys(updates).length > 0) {
-        await updateCurrentProfile(profileId, updates);
+        await updateCurrentProfile(updates);
       }
 
       window.localStorage.setItem(
@@ -364,7 +364,8 @@ export default function SettingsPage() {
           Settings
         </h1>
         <p className="mt-1 text-sm text-slate-500">
-          Manage your profile, account preferences, and how WorkOS looks for you.
+          Manage your profile and preferences for your{" "}
+          {profile.accountRole.toLowerCase()} account.
         </p>
       </header>
 
