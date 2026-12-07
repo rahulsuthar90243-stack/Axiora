@@ -26,6 +26,8 @@ async function apiRequest(endpoint, options = {}) {
       result.employees ??
       result.projects ??
       result.tickets ??
+      result.tasks ??
+      result.task ??
       result.project
     );
   } catch (error) {
@@ -115,6 +117,30 @@ async function deleteProject(projectId) {
   });
 }
 
+async function createTask(projectId, taskData){
+  return apiRequest(`/task/${encodeURIComponent(projectId)}`, {
+    method: "POST",
+    body: JSON.stringify(taskData),
+  });
+}
+
+async function deleteTask(taskId){
+  return apiRequest(`/task/${encodeURIComponent(taskId)}`, {
+    method: "DELETE",
+  });
+}
+
+async function updateTaskStatus(taskId, status) {
+  return apiRequest(`/task/${encodeURIComponent(taskId)}/status`, {
+    method: "PATCH",
+    body: JSON.stringify({ status }),
+  });
+}
+
+async function getTasks() {
+  return apiRequest("/tasks");
+}
+
 export {
   getAdminCardStats,
   getProjectStatus,
@@ -132,5 +158,9 @@ export {
   createProject,
   updateProject,
   deleteProject,
+  createTask,
+  deleteTask,
+  updateTaskStatus,
+  getTasks,
 };
 
