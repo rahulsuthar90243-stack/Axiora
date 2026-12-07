@@ -24,6 +24,7 @@ const STATUS_OPTIONS = [
 export default function TicketFormModal({
   projects,
   employees,
+  isManager,
   employeesError,
   initialStatus,
   getId,
@@ -237,7 +238,11 @@ export default function TicketFormModal({
             <button
               type="submit"
               disabled={saving || !projects.length}
-              className="cursor-pointer inline-flex items-center gap-2 rounded-lg bg-violet-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className={`cursor-pointer inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white shadow-sm transition disabled:cursor-not-allowed disabled:opacity-60 ${
+                isManager
+                  ? "bg-blue-600 hover:bg-blue-700"
+                  : "bg-violet-600 hover:bg-violet-700"
+              }`}
             >
               {saving && <LoaderCircle className="size-4 animate-spin" />}
               {saving ? "Creating..." : "Create ticket"}
