@@ -250,7 +250,7 @@ export default function ManagerDashboard() {
   ];
 
   return (
-    <PageWrapper>
+    <PageWrapper className="pt-0!">
       {error && (
         <p
           role="alert"
@@ -279,14 +279,14 @@ export default function ManagerDashboard() {
               year: "numeric",
             }).format(new Date())}
           </button>
-          <button
+          {/* <button
             type="button"
             onClick={() => navigate("/manager/tasks")}
             className="inline-flex h-9 items-center gap-2 rounded-md bg-blue-600 px-3.5 text-xs font-semibold text-white shadow-sm hover:bg-blue-700 cursor-pointer"
           >
             <Plus className="size-4" aria-hidden="true"/>
             Create task
-          </button>
+          </button> */}
         </div>
       </header>
 

@@ -6,6 +6,7 @@ import {
   getCompanyEmployees,
   getProjects,
   getTasks,
+  updateTaskStatus,
 } from "../../../services/adminService.js";
 import TaskFormModal from "./TaskFormModal.jsx";
 import TaskHeader from "./taskHeader.jsx";
@@ -17,6 +18,7 @@ export default function TaskPage() {
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [updatingTaskIds, setUpdatingTaskIds] = useState(() => new Set());
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isFormOptionsLoading, setIsFormOptionsLoading] = useState(false);
   const [formError, setFormError] = useState("");
@@ -122,6 +124,30 @@ export default function TaskPage() {
     setError("");
   }
 
+  async function handleUpdateTaskStatus(taskId, status) {
+    setError("");
+    setUpdatingTaskIds((current) => new Set(current).add(taskId));
+
+    try {
+      const updatedTask = await updateTaskStatus(taskId, status);
+      setTasks((current) =>
+        current.map((task) =>
+          String(task._id ?? task.id) === taskId
+            ? { ...task, status: updatedTask.status }
+            : task,
+        ),
+      );
+    } catch (updateError) {
+      setError(updateError.message || "Unable to update task status.");
+    } finally {
+      setUpdatingTaskIds((current) => {
+        const next = new Set(current);
+        next.delete(taskId);
+        return next;
+      });
+    }
+  }
+
   return (
     <PageWrapper>
       <TaskHeader onCreateTask={() => setIsCreateOpen(true)} />
@@ -129,7 +155,9 @@ export default function TaskPage() {
         tasks={tasks}
         loading={loading}
         error={error}
+        updatingTaskIds={updatingTaskIds}
         onDeleteTask={handleDeleteTask}
+        onUpdateTaskStatus={handleUpdateTaskStatus}
       />
       {isCreateOpen && (
         <TaskFormModal

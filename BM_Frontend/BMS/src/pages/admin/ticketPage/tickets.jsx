@@ -302,6 +302,7 @@ function BoardColumn({
   groupBy,
   canMove,
   canAssign,
+  isManager,
   projects,
   employees,
   employeesError,
@@ -340,7 +341,11 @@ function BoardColumn({
           type="button"
           onClick={() => onAdd(column.id, groupBy)}
           aria-label={`Create ticket in ${column.label}`}
-          className="rounded-md p-1 text-slate-400 transition hover:bg-white hover:text-violet-700"
+          className={`rounded-md p-1 transition ${
+            isManager
+              ? "bg-blue-600 text-white hover:bg-blue-700"
+              : "text-slate-400 hover:bg-white hover:text-violet-700"
+          }`}
         >
           <Plus className="size-4" aria-hidden="true" />
         </button>
@@ -387,6 +392,7 @@ function TicketDrawer({
   canEditFields,
   canChangeStatus,
   canDelete,
+  isManager,
   onClose,
   onDelete,
   onSave,
@@ -731,7 +737,11 @@ function TicketDrawer({
                 <button
                   type="submit"
                   disabled={saving || deleting || !isDirty}
-                  className="cursor-pointer inline-flex items-center gap-2 rounded-lg bg-violet-600 px-4 py-2 text-sm font-medium text-white hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  className={`cursor-pointer inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-50 ${
+                    isManager
+                      ? "bg-blue-600 hover:bg-blue-700"
+                      : "bg-violet-600 hover:bg-violet-700"
+                  }`}
                 >
                   {saving && <LoaderCircle className="size-4 animate-spin" />}
                   {saving ? "Saving..." : "Save changes"}
@@ -1151,7 +1161,11 @@ export default function TicketManagementPage() {
             type="button"
             onClick={() => openCreate()}
             disabled={!projects.length || Boolean(projectError)}
-            className="cursor-pointer inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-violet-600 px-4 text-sm font-medium text-white shadow-sm transition hover:bg-violet-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 disabled:cursor-not-allowed disabled:opacity-50"
+            className={`cursor-pointer inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium text-white shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
+              role === "manager"
+                ? "bg-blue-600 hover:bg-blue-700 focus-visible:outline-blue-600"
+                : "bg-violet-600 hover:bg-violet-700 focus-visible:outline-violet-600"
+            }`}
           >
             <Plus className="size-4" aria-hidden="true" />
             Create ticket
@@ -1378,6 +1392,7 @@ export default function TicketManagementPage() {
                     <BoardColumn
                       key={column.id}
                       column={column}
+                      isManager={role === "manager"}
                       tickets={ticketsByColumn[column.id] || []}
                       groupBy={groupBy}
                       canMove={canChangeStatus && pendingIds.size === 0}
@@ -1420,6 +1435,7 @@ export default function TicketManagementPage() {
         <TicketFormModal
           projects={projects}
           employees={employees}
+          isManager={role === "manager"}
           employeesError={employeesError}
           initialStatus={createStatus}
           getId={getId}
@@ -1438,6 +1454,7 @@ export default function TicketManagementPage() {
           ticket={selectedTicket}
           projects={projects}
           employees={employees}
+          isManager={role === "manager"}
           canEditFields={canEditFields}
           canChangeStatus={canChangeStatus}
           canDelete={canDelete}

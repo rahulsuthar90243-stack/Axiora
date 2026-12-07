@@ -91,7 +91,7 @@ export default function TaskHeader({
           <button
             type="button"
             onClick={onCreateTask}
-            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-violet-600 px-3.5 text-xs font-medium text-white shadow-sm transition-colors hover:bg-violet-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 cursor-pointer"
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-3.5 text-xs font-medium text-white shadow-sm transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 cursor-pointer"
           >
             <Plus aria-hidden="true" className="size-4" />
             Create task

@@ -2,11 +2,16 @@ import { useEffect, useMemo, useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
+  CircleCheck,
+  BadgeCheck,
   Grid2x2,
   List,
+  ListChecks,
   Pencil,
   Plus,
   Search,
+  TriangleAlert,
+  FolderKanban,
   Trash2,
   X,
 } from "lucide-react";
@@ -18,7 +23,11 @@ import {
   getAllUser,
   getProjects,
   updateProject,
+  getCompanyEmployees,
+  getTickets,
 } from "../../../services/adminService.js";
+import { useAuth } from "../../../context/AuthContext.jsx";
+import StatCard from "../../../components/StatCard.jsx";
 
 const PAGE_SIZE = 6;
 
@@ -31,14 +40,45 @@ const statusOptions = [
 ];
 
 const summaryItems = [
-  { label: "Total Projects", status: "", tone: "text-violet-600" },
-  { label: "On Track", status: "on-track", tone: "text-emerald-600" },
-  { label: "At Risk", status: "at-risk", tone: "text-amber-600" },
-  { label: "Delayed", status: "delayed", tone: "text-red-500" },
-  { label: "Completed", status: "completed", tone: "text-slate-600" },
+  {
+    label: "Total Projects",
+    status: "",
+    tone: "text-violet-600",
+    icon: FolderKanban,
+  },
+  {
+    label: "On Track",
+    status: "on-track",
+    tone: "text-emerald-600",
+    icon: CircleCheck,
+  },
+  {
+    label: "At Risk",
+    status: "at-risk",
+    tone: "text-amber-600",
+    icon: TriangleAlert,
+  },
+  {
+    label: "Delayed",
+    status: "delayed",
+    tone: "text-red-500",
+    icon: TriangleAlert,
+  },
+  {
+    label: "Completed",
+    status: "completed",
+    tone: "text-slate-600",
+    icon: BadgeCheck,
+  },
 ];
 
-const projectStatuses = ["planned", "active", "on-hold", "completed", "cancelled"];
+const projectStatuses = [
+  "planned",
+  "active",
+  "on-hold",
+  "completed",
+  "cancelled",
+];
 
 const statusStyles = {
   "on-track": "border-emerald-200 bg-emerald-50 text-emerald-700",
@@ -108,6 +148,8 @@ function ProjectFormModal({
   managers,
   employees,
   project,
+  isManager,
+  currentManager,
   onClose,
   onSubmit,
   saving,
@@ -124,7 +166,10 @@ function ProjectFormModal({
           startDate: toDateInputValue(project.startDate),
           dueDate: toDateInputValue(project.dueDate),
         }
-      : initialForm,
+      : {
+          ...initialForm,
+          manager: isManager ? getPersonId(currentManager) : "",
+        },
   );
   const editing = Boolean(project);
 
@@ -156,7 +201,10 @@ function ProjectFormModal({
         className="w-full max-w-xl rounded-2xl bg-white p-6 shadow-xl"
       >
         <div className="mb-5 flex items-center justify-between">
-          <h2 id="project-form-title" className="text-xl font-semibold text-slate-800">
+          <h2
+            id="project-form-title"
+            className="text-xl font-semibold text-slate-800"
+          >
             {editing ? "Update Project" : "Create Project"}
           </h2>
           <button
@@ -196,23 +244,35 @@ function ProjectFormModal({
           </label>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block text-sm font-medium text-slate-700">
-              Manager
-              <select
-                name="manager"
-                value={form.manager}
-                onChange={updateField}
-                required
-                className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal"
-              >
-                <option value="">Select a manager</option>
-                {managers.map((manager) => (
-                  <option key={getPersonId(manager)} value={getPersonId(manager)}>
-                    {getPersonName(manager)}
-                  </option>
-                ))}
-              </select>
-            </label>
+            {isManager ? (
+              <p className="text-sm font-medium text-slate-700">
+                Project manager
+                <span className="mt-1.5 block rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 font-normal text-slate-600">
+                  {getPersonName(currentManager)}
+                </span>
+              </p>
+            ) : (
+              <label className="block text-sm font-medium text-slate-700">
+                Manager
+                <select
+                  name="manager"
+                  value={form.manager}
+                  onChange={updateField}
+                  required
+                  className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal"
+                >
+                  <option value="">Select a manager</option>
+                  {managers.map((manager) => (
+                    <option
+                      key={getPersonId(manager)}
+                      value={getPersonId(manager)}
+                    >
+                      {getPersonName(manager)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
 
             <label className="block text-sm font-medium text-slate-700">
               Project status
@@ -294,7 +354,8 @@ function ProjectFormModal({
               </p>
             )}
             <p className="mt-2 text-xs text-slate-500">
-              {form.members.length} employee{form.members.length === 1 ? "" : "s"} selected
+              {form.members.length} employee
+              {form.members.length === 1 ? "" : "s"} selected
             </p>
           </fieldset>
 
@@ -315,7 +376,11 @@ function ProjectFormModal({
             <button
               type="submit"
               disabled={saving}
-              className="cursor-pointer rounded-lg bg-violet-600 px-4 py-2 text-sm font-medium text-white hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className={`cursor-pointer rounded-lg px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60 ${
+                isManager
+                  ? "bg-blue-600 hover:bg-blue-700"
+                  : "bg-violet-600 hover:bg-violet-700"
+              }`}
             >
               {saving
                 ? editing
@@ -333,7 +398,10 @@ function ProjectFormModal({
 }
 
 export default function ProjectPage() {
+  const { user } = useAuth();
+  const isManager = user?.role === "manager";
   const [projects, setProjects] = useState([]);
+  const [tickets, setTickets] = useState([]);
   const [managers, setManagers] = useState([]);
   const [employees, setEmployees] = useState([]);
   const [search, setSearch] = useState("");
@@ -342,8 +410,10 @@ export default function ProjectPage() {
   const [view, setView] = useState("table");
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [ticketLoading, setTicketLoading] = useState(isManager);
   const [error, setError] = useState("");
   const [managerError, setManagerError] = useState("");
+  const [ticketError, setTicketError] = useState("");
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [editingProject, setEditingProject] = useState(null);
   const [createError, setCreateError] = useState("");
@@ -372,14 +442,19 @@ export default function ProjectPage() {
     let active = true;
 
     async function loadPageData() {
-      const [projectsResult, usersResult] = await Promise.allSettled([
-        getProjects(),
-        getAllUser(),
-      ]);
+      const [projectsResult, peopleResult, ticketsResult] =
+        await Promise.allSettled([
+          getProjects(),
+          isManager ? getCompanyEmployees() : getAllUser(),
+          isManager ? getTickets() : Promise.resolve([]),
+        ]);
 
       if (!active) return;
 
-      if (projectsResult.status === "fulfilled" && Array.isArray(projectsResult.value)) {
+      if (
+        projectsResult.status === "fulfilled" &&
+        Array.isArray(projectsResult.value)
+      ) {
         setProjects(projectsResult.value);
       } else {
         setError(
@@ -390,10 +465,38 @@ export default function ProjectPage() {
       }
       setLoading(false);
 
-      if (usersResult.status === "fulfilled") {
-        const users = Array.isArray(usersResult.value)
-          ? usersResult.value
-          : usersResult.value?.users;
+      if (isManager) {
+        setManagers(user ? [user] : []);
+        if (
+          peopleResult.status === "fulfilled" &&
+          Array.isArray(peopleResult.value)
+        ) {
+          setEmployees(peopleResult.value);
+        } else {
+          setManagerError(
+            peopleResult.status === "rejected"
+              ? peopleResult.reason?.message || "Unable to load employees."
+              : "The employees response was not a list.",
+          );
+        }
+
+        if (
+          ticketsResult.status === "fulfilled" &&
+          Array.isArray(ticketsResult.value)
+        ) {
+          setTickets(ticketsResult.value);
+        } else {
+          setTicketError(
+            ticketsResult.status === "rejected"
+              ? ticketsResult.reason?.message || "Unable to load project tasks."
+              : "The project tasks response was not a list.",
+          );
+        }
+        setTicketLoading(false);
+      } else if (peopleResult.status === "fulfilled") {
+        const users = Array.isArray(peopleResult.value)
+          ? peopleResult.value
+          : peopleResult.value?.users;
         if (Array.isArray(users)) {
           setEmployees(
             users.filter(
@@ -414,7 +517,7 @@ export default function ProjectPage() {
         }
       } else {
         setManagerError(
-          usersResult.reason?.message || "Unable to load managers.",
+          peopleResult.reason?.message || "Unable to load managers.",
         );
       }
     }
@@ -423,7 +526,7 @@ export default function ProjectPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [isManager, user]);
 
   const filteredProjects = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -440,7 +543,9 @@ export default function ProjectPage() {
       const matchesSearch =
         !query ||
         searchableValues.some((value) =>
-          String(value || "").toLowerCase().includes(query),
+          String(value || "")
+            .toLowerCase()
+            .includes(query),
         );
       return (
         matchesSearch &&
@@ -455,12 +560,72 @@ export default function ProjectPage() {
       summaryItems.map((item) => ({
         ...item,
         value: item.status
-          ? projects.filter((project) => getDisplayStatus(project) === item.status)
-              .length
+          ? projects.filter(
+              (project) => getDisplayStatus(project) === item.status,
+            ).length
           : projects.length,
       })),
     [projects],
   );
+
+  const managerSummaryCounts = useMemo(() => {
+    const projectIds = new Set(
+      projects.map((project) => String(project._id || project.id || "")),
+    );
+    const projectTickets = tickets.filter((ticket) =>
+      projectIds.has(String(getPersonId(ticket.project) || "")),
+    );
+    const onTrack = projects.filter(
+      (project) => getDisplayStatus(project) === "on-track",
+    ).length;
+    const atRisk = projects.filter(
+      (project) => getDisplayStatus(project) === "at-risk",
+    ).length;
+    const delayed = projects.filter(
+      (project) => getDisplayStatus(project) === "delayed",
+    ).length;
+    const completedTasks = projectTickets.filter((ticket) =>
+      ["resolved", "closed"].includes(
+        String(ticket.status || "").toLowerCase(),
+      ),
+    ).length;
+
+    return [
+      {
+        id: "active-projects",
+        label: "Active projects",
+        value: projects.filter((project) => project.status === "active").length,
+        subtitle: "In your workspace",
+        icon: FolderKanban,
+        color: "text-slate-400",
+      },
+      {
+        id: "on-track",
+        label: "On track",
+        value: onTrack,
+        subtitle: `Among your ${projects.length} projects`,
+        icon: CircleCheck,
+        color: "text-emerald-600",
+      },
+      {
+        id: "needs-attention",
+        label: "Needs attention",
+        value: atRisk + delayed,
+        subtitle: `${atRisk} at risk · ${delayed} delayed`,
+        icon: TriangleAlert,
+        color: "text-amber-600",
+        valueColor: "text-amber-700",
+      },
+      {
+        id: "tasks-completed",
+        label: "Tasks completed",
+        value: `${completedTasks} / ${projectTickets.length}`,
+        subtitle: `Across your ${projects.length} projects`,
+        icon: ListChecks,
+        color: "text-slate-400",
+      },
+    ];
+  }, [projects, tickets]);
 
   //Pagination Logic
   const pageCount = Math.max(1, Math.ceil(filteredProjects.length / PAGE_SIZE));
@@ -473,13 +638,12 @@ export default function ProjectPage() {
     setPage(1);
   }, [search, statusFilter, managerFilter]);
 
-
   //Create projest API function
   async function handleCreateProject(form) {
     setSaving(true);
     setCreateError("");
     try {
-      await createProject(form);
+      await createProject(isManager ? { ...form, manager: user.id } : form);
       setShowCreateForm(false);
       await loadProjects();
     } catch (requestError) {
@@ -499,7 +663,10 @@ export default function ProjectPage() {
     setSaving(true);
     setCreateError("");
     try {
-      await updateProject(editingProject._id, form);
+      await updateProject(
+        editingProject._id,
+        isManager ? { ...form, manager: user.id } : form,
+      );
       setEditingProject(null);
       setSelectedProject(null);
       await loadProjects();
@@ -559,7 +726,9 @@ export default function ProjectPage() {
             Projects
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Manage company projects and track progress across all clients.
+            {isManager
+              ? "Manage the projects assigned to you and track their progress."
+              : "Manage company projects and track progress across all clients."}
           </p>
         </div>
 
@@ -599,7 +768,11 @@ export default function ProjectPage() {
               setCreateError("");
               setShowCreateForm(true);
             }}
-            className="cursor-pointer inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-violet-500 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:brightness-105"
+            className={`cursor-pointer inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-white shadow-sm transition ${
+              isManager
+                ? "bg-blue-600 hover:bg-blue-700"
+                : "bg-gradient-to-r from-violet-600 to-violet-500 hover:brightness-105"
+            }`}
           >
             <Plus className="h-4 w-4" strokeWidth={2} />
             Create Project
@@ -607,19 +780,43 @@ export default function ProjectPage() {
         </div>
       </div>
 
-      <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5">
-        {summaryCounts.map(({ label, value, tone }) => (
-          <div
-            key={label}
-            className="rounded-2xl border border-slate-200 bg-white px-4 py-5 shadow-sm"
-          >
-            <div className={`text-4xl font-semibold tracking-tight ${tone}`}>
-              {loading ? "—" : value}
+      {isManager ? (
+        <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {managerSummaryCounts.map(({ id, ...stat }) => (
+            <StatCard
+              key={id}
+              {...stat}
+              value={
+                loading || (id === "tasks-completed" && ticketLoading)
+                  ? "—"
+                  : stat.value
+              }
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5">
+          {summaryCounts.map(({ label, value, tone, icon: Icon }) => (
+            <div
+              key={label}
+              className="min-w-0 rounded-lg border border-slate-200 bg-white p-4 shadow-sm"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <p className="truncate text-xs font-medium text-slate-500">
+                  {label}
+                </p>
+                <Icon
+                  aria-hidden="true"
+                  className={`size-4 shrink-0 ${tone}`}
+                />
+              </div>
+              <div className="mt-2 text-2xl font-semibold tracking-tight text-slate-800">
+                {loading ? "—" : value}
+              </div>
             </div>
-            <div className="mt-2 text-base text-slate-600">{label}</div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="flex flex-col gap-3 border-b border-slate-200 bg-slate-50/70 px-4 py-4 md:flex-row md:items-center md:justify-between">
@@ -633,7 +830,11 @@ export default function ProjectPage() {
               type="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search projects, customers, or users..."
+              placeholder={
+                isManager
+                  ? "Search your projects..."
+                  : "Search projects, customers, or users..."
+              }
               aria-label="Search projects"
               className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3 text-sm text-slate-700 placeholder:text-slate-400 focus:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-100"
             />
@@ -654,28 +855,33 @@ export default function ProjectPage() {
               ))}
             </select>
 
-            <select
-              value={managerFilter}
-              onChange={(event) => setManagerFilter(event.target.value)}
-              aria-label="Filter by manager"
-              className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-600 shadow-sm"
-            >
-              <option value="">All Managers</option>
-              {managers.map((manager) => (
-                <option key={getPersonId(manager)} value={getPersonId(manager)}>
-                  {getPersonName(manager)}
-                </option>
-              ))}
-            </select>
+            {!isManager && (
+              <select
+                value={managerFilter}
+                onChange={(event) => setManagerFilter(event.target.value)}
+                aria-label="Filter by manager"
+                className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-600 shadow-sm"
+              >
+                <option value="">All Managers</option>
+                {managers.map((manager) => (
+                  <option
+                    key={getPersonId(manager)}
+                    value={getPersonId(manager)}
+                  >
+                    {getPersonName(manager)}
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
         </div>
 
-        {(error || managerError) && (
+        {(error || managerError || ticketError) && (
           <div
             className="border-b border-red-100 bg-red-50 px-5 py-3 text-sm text-red-700"
             role="alert"
           >
-            {error || managerError}
+            {error || managerError || ticketError}
           </div>
         )}
 
@@ -745,6 +951,8 @@ export default function ProjectPage() {
           managers={managers}
           employees={employees}
           project={null}
+          isManager={isManager}
+          currentManager={user}
           onClose={() => setShowCreateForm(false)}
           onSubmit={handleCreateProject}
           saving={saving}
@@ -758,6 +966,8 @@ export default function ProjectPage() {
           managers={managers}
           employees={employees}
           project={editingProject}
+          isManager={isManager}
+          currentManager={user}
           onClose={() => {
             setEditingProject(null);
             setCreateError("");
@@ -777,7 +987,10 @@ export default function ProjectPage() {
             className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl"
           >
             <div className="mb-5 flex items-center justify-between">
-              <h2 id="project-details-title" className="text-xl font-semibold text-slate-800">
+              <h2
+                id="project-details-title"
+                className="text-xl font-semibold text-slate-800"
+              >
                 {selectedProject.name}
               </h2>
               <button
@@ -860,7 +1073,11 @@ export default function ProjectPage() {
                   setEditingProject(selectedProject);
                   setSelectedProject(null);
                 }}
-                className="cursor-pointer inline-flex items-center gap-2 rounded-lg bg-violet-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-violet-700"
+                className={`cursor-pointer inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white transition ${
+                  isManager
+                    ? "bg-blue-600 hover:bg-blue-700"
+                    : "bg-violet-600 hover:bg-violet-700"
+                }`}
               >
                 <Pencil className="h-4 w-4" />
                 Update Project

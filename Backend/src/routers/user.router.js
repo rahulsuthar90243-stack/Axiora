@@ -1,7 +1,7 @@
 import express from "express"
 import {requestAccess, login, logout} from "../controllers/user.controller.js";
 import authMiddleware from "../authenticatio.Middleware/auth.middle.js";
-import getProfile from "../controllers/profile.controller.js";
+import getProfile, { updateProfile } from "../controllers/profile.controller.js";
 import getAllUser from "../controllers/allProfile.controller.js";
 import roleMiddleware from "../authenticatio.Middleware/role.middle.js";
 import changeUserRole from "../controllers/changeUserRole.controller.js"
@@ -22,6 +22,10 @@ router.post("/logout", logout);
 router.get("/profile",
   authMiddleware,
   getProfile
+);
+router.patch("/profile",
+  authMiddleware,
+  updateProfile
 );
 router.get("/notifications",
   authMiddleware,

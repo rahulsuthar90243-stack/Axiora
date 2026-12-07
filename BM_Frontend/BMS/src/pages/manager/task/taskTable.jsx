@@ -99,6 +99,8 @@ export default function TaskTable({
   loading = false,
   error = "",
   onDeleteTask,
+  onUpdateTaskStatus,
+  updatingTaskIds = new Set(),
 }) {
   const [activeTab, setActiveTab] = useState("all");
   const [search, setSearch] = useState("");
@@ -318,7 +320,7 @@ export default function TaskTable({
               role="tab"
               aria-selected={activeTab === tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex shrink-0 items-center gap-2 border-b-2 pb-3 text-xs font-medium transition-colors ${
+              className={`cursor-pointer inline-flex shrink-0 items-center gap-2 border-b-2 pb-3 text-xs font-medium transition-colors ${
                 activeTab === tab.id
                   ? "border-violet-600 text-violet-700"
                   : "border-transparent text-slate-500 hover:text-slate-800"
@@ -540,11 +542,35 @@ export default function TaskTable({
                       {getPersonName(task.assignee)}
                     </td>
                     <td className="px-3 py-4">
-                      <span
-                        className={`inline-flex max-w-full truncate rounded px-2 py-1 text-[11px] font-medium ${getStatusClassName(status)}`}
-                      >
-                        {getStatusLabel(status)}
-                      </span>
+                      <div className="relative inline-flex max-w-full items-center">
+                        <select
+                          aria-label={`Update status for ${task.title || "task"}`}
+                          value={
+                            status === "completed" ? "done" : status
+                          }
+                          disabled={
+                            !onUpdateTaskStatus || updatingTaskIds.has(id)
+                          }
+                          onChange={(event) =>
+                            onUpdateTaskStatus?.(id, event.target.value)
+                          }
+                          className={`max-w-full cursor-pointer appearance-none rounded py-1 pl-2 pr-6 text-[11px] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 disabled:cursor-wait disabled:opacity-60 ${getStatusClassName(status)}`}
+                        >
+                          {!["todo", "in_progress", "done"].includes(status) &&
+                            status !== "completed" && (
+                              <option value={status} disabled>
+                                {getStatusLabel(status)}
+                              </option>
+                            )}
+                          <option value="todo">To do</option>
+                          <option value="in_progress">In progress</option>
+                          <option value="done">Done</option>
+                        </select>
+                        <ChevronDown
+                          aria-hidden="true"
+                          className="pointer-events-none absolute right-1 size-3 text-current"
+                        />
+                      </div>
                     </td>
                     <td className={`px-3 py-4 text-xs capitalize ${priorityClassName}`}>
                       {priority}
@@ -650,7 +676,7 @@ export default function TaskTable({
                 setDeleteError("");
                 setDeleteCandidate(actionTask);
               }}
-              className="flex w-full items-center gap-2 rounded-md px-3 py-2.5 text-left text-sm font-medium text-rose-600 transition-colors hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-rose-500"
+              className="cursor-pointer flex w-full items-center gap-2 rounded-md px-3 py-2.5 text-left text-sm font-medium text-rose-600 transition-colors hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-rose-500"
             >
               <Trash2 aria-hidden="true" className="size-4" />
               Delete task
@@ -714,12 +740,12 @@ export default function TaskTable({
                   type="button"
                   disabled={isDeleting}
                   onClick={confirmDeleteTask}
-                  className="inline-flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="cursor-pointer inline-flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {isDeleting && (
                     <span
                       aria-hidden="true"
-                      className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
+                      className=" size-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
                     />
                   )}
                   {isDeleting ? "Deleting..." : "Delete task"}

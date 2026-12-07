@@ -17,6 +17,7 @@ import PersonalSettingsSidebar, {
   type SettingsSection,
 } from "./personalSetting";
 
+
 const DEFAULT_PREFERENCES: SettingsPreferences = {
   theme: "light",
   timeZone: "Asia/Kolkata",
@@ -94,7 +95,9 @@ function getErrorMessage(error: unknown, fallback: string): string {
 
 export default function SettingsPage() {
   const navigate = useNavigate();
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
+  const isManager =
+    user !== null && "role" in user && user.role === "manager";
   const [profile, setProfile] = useState<PersonalInformation | null>(null);
   const [savedProfile, setSavedProfile] = useState<PersonalInformation | null>(null);
   const [preferences, setPreferences] = useState<SettingsPreferences>(DEFAULT_PREFERENCES);
@@ -489,7 +492,11 @@ export default function SettingsPage() {
                 type="button"
                 onClick={() => void handleSave()}
                 disabled={saving || photoProcessing}
-                className="h-9 rounded-lg bg-violet-600 px-4 text-sm font-medium text-white hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+                className={`h-9 rounded-lg px-4 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer ${
+                  isManager
+                    ? "bg-blue-600 hover:bg-blue-700"
+                    : "bg-violet-600 hover:bg-violet-700"
+                }`}
               >
                 {saving ? "Saving…" : photoProcessing ? "Processing photo…" : "Save changes"}
               </button>

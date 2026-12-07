@@ -217,3 +217,99 @@ export const getTasks = async (req, res) => {
     });
   }
 };
+
+export const updateTaskStatus = async (req, res) => {
+  try {
+    const userId = getUserId(req.user);
+    const userRole = req.user?.role || req.user?.userRole;
+    const companyId = req.user?.companyId;
+    const { taskId } = req.params;
+    const { status } = req.body || {};
+    const allowedStatuses = ["todo", "in_progress", "done"];
+
+    if (!userId || !companyId) {
+      return res.status(401).json({
+        success: false,
+        message: "Authenticated company account required",
+      });
+    }
+
+    if (!["admin", "manager", "employee"].includes(userRole)) {
+      return res.status(403).json({
+        success: false,
+        message: "Access denied",
+      });
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(taskId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid task ID",
+      });
+    }
+
+    if (!allowedStatuses.includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid task status",
+      });
+    }
+
+    const task = await taskModel.findById(taskId);
+    if (!task) {
+      return res.status(404).json({
+        success: false,
+        message: "Task not found",
+      });
+    }
+
+    const project = await projectModel.findOne({
+      _id: task.project,
+      companyId,
+    });
+    if (!project) {
+      return res.status(404).json({
+        success: false,
+        message: "Task not found",
+      });
+    }
+
+    if (
+      userRole === "manager" &&
+      project.manager.toString() !== userId.toString()
+    ) {
+      return res.status(403).json({
+        success: false,
+        message: "You can only update tasks from projects you manage",
+      });
+    }
+
+    if (task.status !== status) {
+      task.status = status;
+      await task.save();
+
+      await logActivity({
+        userId,
+        action: "updated",
+        entityType: "task",
+        entityId: task._id,
+        taskTitle: task.title,
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Task status updated successfully",
+      task: {
+        _id: task._id,
+        status: task.status,
+      },
+    });
+  } catch (error) {
+    console.error("Update Task Status Error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update task status",
+    });
+  }
+};
