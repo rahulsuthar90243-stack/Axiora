@@ -19,7 +19,7 @@ const activitySchema = new mongoose.Schema(
       type: String,
       required: [true, "Entity type is required"],
       enum: {
-        values: ["project", "ticket", "user"],
+        values: ["project", "ticket", "task", "user"],
         message: "{VALUE} is not a valid entity type",
       },
     },
