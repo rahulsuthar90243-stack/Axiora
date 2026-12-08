@@ -9,6 +9,12 @@ import DashboardLayout from '../layouts/DashboardLayout';
 import { useAuth } from '../context/AuthContext';
 import { ROLES } from '../config/navigationConfig';
 import TicketManagementPage from '../pages/admin/ticketPage/tickets.jsx';
+import ProjectPage from '../pages/admin/projectsPage/project.jsx';
+import ManagerDashboard from '../pages/manager/dashboard/ManagerDashboard.jsx';
+import TeamMembersPage from '../pages/manager/teamMamber/TeamMembersPage.jsx';
+import TaskPage from '../pages/manager/task/taskPage.jsx';
+import Report from '../pages/manager/report/report.jsx';
+import SettingsPage from '../pages/admin/settingPage/setting.tsx';
 
 const Placeholder = ({ name }) => (
   <div className="rounded-xl bg-white p-6 shadow-sm text-slate-700">{name} page under construction.</div>
@@ -51,15 +57,14 @@ export default createRoutesFromElements(
       }
     >
       <Route id="manager-home" index element={<Navigate to="dashboard" replace />} />
-      <Route id="manager-dashboard" path="dashboard" element={<Placeholder name="Manager Dashboard" />} />
-      <Route id="manager-projects" path="projects" element={<Placeholder name="Projects" />} />
-      <Route id="manager-team-members" path="team-members" element={<Placeholder name="Team Members" />} />
-      <Route id="manager-tasks" path="tasks" element={<Placeholder name="Tasks" />} />
+      <Route id="manager-dashboard" path="dashboard" element={<ManagerDashboard />} />
+      <Route id="manager-projects" path="projects" element={<ProjectPage />} />
+      <Route id="manager-team-members" path="team-members" element={<TeamMembersPage />} />
+      <Route id="manager-tasks" path="tasks" element={<TaskPage />} />
       <Route id="manager-tickets" path="tickets" element={<TicketManagementPage />} />
-      <Route id="manager-reports" path="reports" element={<Placeholder name="Reports" />} />
-      <Route id="manager-calendar" path="calendar" element={<Placeholder name="Calendar" />} />
+      <Route id="manager-reports" path="reports" element={<Report />} />
       <Route id="manager-messages" path="messages" element={<Placeholder name="Messages" />} />
-      <Route id="manager-settings" path="settings" element={<Placeholder name="Settings" />} />
+      <Route id="manager-settings" path="settings" element={<SettingsPage />} />
     </Route>
   </Route>
 );
