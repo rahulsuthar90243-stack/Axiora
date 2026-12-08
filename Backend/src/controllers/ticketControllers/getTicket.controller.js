@@ -12,8 +12,13 @@ const getTickets = async (req, res) => {
       // Admin can view all tickets
       filter = {};
     } else if (role === "manager") {
-      // Manager can view tickets from their projects
-      const projects = await projectModel.find({ manager: id }).select("_id");
+      // Managers can view tickets from projects they manage or belong to.
+      const projects = await projectModel
+        .find({
+          companyId,
+          $or: [{ manager: id }, { members: id }],
+        })
+        .select("_id");
       const projectIds = projects.map((project) => project._id);
 
       filter = { project: { $in: projectIds } };
