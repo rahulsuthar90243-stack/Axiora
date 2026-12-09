@@ -1,9 +1,12 @@
 import app from "./src/app.js";
+import http from "http";
+import { Server } from "socket.io";
+import { initSocket } from "./src/socket/socket.js";
 import "dotenv/config";
 import connectDB from "./src/Database/db.js";
 
 
-const PORT = process.env.PORT
+const PORT = process.env.PORT || 4000
 
 const startServer = async () => {
   try {
@@ -20,10 +23,16 @@ const startServer = async () => {
     app.get("/", (req, res) => {
       res.send("Business Management System")
     })
+    const server = http.createServer(app);
+    initSocket(server);
 
-    app.listen(PORT, () => {
+    server.listen(PORT, () => {
       console.log(`Server running on http://localhost:${PORT}`);
     });
+
+    // app.listen(PORT, () => {
+    //   console.log(`Server running on http://localhost:${PORT}`);
+    // });
   } catch (error) {
     console.error("Server startup failed:", error);
     process.exit(1);

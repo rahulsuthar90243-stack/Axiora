@@ -1,8 +1,8 @@
 import { Server } from "socket.io";
 import jwt from "jsonwebtoken";
 import cookie from "cookie";
-import {message} from "../models/message.model.js";
-import authMiddleware from "../authenticatio.Middleware/auth.middle.js"
+import { message } from "../models/message.model.js";
+import { canMessageUser } from "../Utils/messagingAccess.js";
 
 let io; //Keep this outside so that other files can also use it.
 
@@ -10,49 +10,87 @@ export const initSocket = (httpServer) => {
   // ---------- PART 1: Socket server----------
   io = new Server(httpServer, {
     cors: {
-      origin: ["http://localhost:5173"],
+      origin: process.env.CLIENT_URL
+        ? [process.env.CLIENT_URL]
+        : ["http://localhost:5173"],
       credentials: true,
     },
   });
 
-//   ---------- PART 2: Login check (middleware) ----------
+  // ---------- PART 2: Login check (middleware) ----------
   io.use((socket, next) => {
     try {
+      if (!process.env.JWT_SECRET) {
+        throw new Error("JWT_SECRET is not defined");
+      }
 
-        authMiddleware(); // <-- middleware use
-         socket.user = req.user; // <-- middleware se user ko socket me daal do
-        } catch (err) {
-      next(new Error("Token galat hai"));
+      const cookieHeader = socket.handshake.headers.cookie;
+      const cookies = cookieHeader ? cookie.parse(cookieHeader) : {};
+      const token =
+        socket.handshake.auth?.token ||
+        cookies.token ||
+        socket.handshake.headers.authorization?.replace(/^Bearer\s+/i, "");
+
+      if (!token) {
+        return next(new Error("Authentication required"));
+      }
+
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      if (typeof decoded === "string" || !decoded.id) {
+        return next(new Error("Invalid token"));
+      }
+
+      socket.user = decoded;
+      return next();
+    } catch (error) {
+      return next(new Error("Invalid token"));
     }
   });
 
- // <-- middleware use
-
   // ---------- PART 3: When a user connects ----------
   io.on("connection", (socket) => {
-    const myId = socket.user?.id || socket.user?.userid || socket.user?._id;
+    const myId = socket.user.id;
+    if (!myId) {
+      socket.disconnect(true);
+      return;
+    }
+
     console.log("User connected:", myId);
 
-    // User ko uske apne private room me daalo
+    // Put the user in their own private room.
     socket.join(`user:${myId}`);
 
-    // ---------- PART 4: Message bhejne wala event ----------
+    // ---------- PART 4: Message-sending event ----------
     socket.on("send_dm", async ({ receiverId, text }) => {
-      const conversationId = [myId, receiverId].sort().join("_");
+      try {
+        if (!receiverId || typeof text !== "string" || !text.trim()) {
+          socket.emit("dm_error", { message: "Receiver and message text are required." });
+          return;
+        }
 
-      // 1. Database me save karo
-      const message = await message.create({
-        conversationId,
-        sender: myId,
-        receiver: receiverId,
-        text,
-      });
+        if (!(await canMessageUser(socket.user, receiverId))) {
+          socket.emit("dm_error", { message: "You are not allowed to message this user." });
+          return;
+        }
 
-      // 2. Receiver ko live bhejo
-      io.to(`user:${receiverId}`).emit("receive_dm", message);
+        const conversationId = [String(myId), String(receiverId)].sort().join("_");
 
-      // 3. Sender ko bhi bhejo (taaki uski screen par bhi dikhe)
-      io.to(`user:${myId}`).emit("receive_dm", message);
+        // 1. Save in database
+        const savedMessage = await message.create({
+          conversationId,
+          sender: myId,
+          receiver: receiverId,
+          text: text.trim(),
+        });
+
+        // 2. Send the receiver live
+        io.to(`user:${receiverId}`).emit("receive_dm", savedMessage);
+
+        // 3. Send it to the sender as well (so that it also appears on their screen)
+        io.to(`user:${myId}`).emit("receive_dm", savedMessage);
+      } catch (error) {
+        socket.emit("dm_error", { message: "Unable to send message." });
+      }
     });
 
     socket.on("disconnect", () => {
@@ -62,3 +100,5 @@ export const initSocket = (httpServer) => {
 
   return io;
 };
+
+export const getIO = () => io;
