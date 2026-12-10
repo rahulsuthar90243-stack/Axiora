@@ -59,6 +59,38 @@ export async function getMessageHistory(otherUserId, { signal } = {}) {
   return data;
 }
 
+export async function getUnreadMessageCounts() {
+  const response = await fetch(`${API_BASE_URL}/messages/unread-counts`, {
+    credentials: "include",
+  });
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.message || response.statusText || "Unable to load unread message counts.");
+  }
+  if (!data.data || typeof data.data !== "object" || Array.isArray(data.data)) {
+    throw new Error("The unread-message API returned an invalid response.");
+  }
+
+  return data.data;
+}
+
+export async function markMessageConversationRead(otherUserId, { signal } = {}) {
+  const response = await fetch(
+    `${API_BASE_URL}/messages/${encodeURIComponent(otherUserId)}/read`,
+    {
+      method: "PATCH",
+      credentials: "include",
+      signal,
+    },
+  );
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.message || response.statusText || "Unable to mark conversation as read.");
+  }
+}
+
 export async function getMessageInbox(role, currentUserId) {
   const contacts = uniquePeople(await getPeopleForRole(role)).filter(
     (person) => getId(person) !== currentUserId,
