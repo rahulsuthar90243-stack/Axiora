@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { getMessageHistory, getMessageInbox } from "../../services/message";
+import {
+  getMessageHistory,
+  getMessageInbox,
+  markMessageConversationRead,
+} from "../../services/message";
 import { useAuth } from "../../context/AuthContext";
 import { useSocket } from "../../context/SocketContext";
 import ConversationList from "./ConversationList";
@@ -82,6 +86,12 @@ function sortByLatestMessage(contacts) {
     const secondTime = second.lastMessageAt ? new Date(second.lastMessageAt).getTime() : 0;
     return secondTime - firstTime || first.name.localeCompare(second.name);
   });
+}
+
+function dispatchUnreadCountEvent(name, senderId) {
+  window.dispatchEvent(
+    new CustomEvent(name, { detail: { senderId } }),
+  );
 }
 
 export default function MessagesPage() {
@@ -194,6 +204,8 @@ export default function MessagesPage() {
       }));
       try {
         const data = await getMessageHistory(conversationId, { signal: controller.signal });
+        await markMessageConversationRead(conversationId, { signal: controller.signal });
+        dispatchUnreadCountEvent("messages:conversation-read", conversationId);
         const history = data.map((message) => normalizeMessage(message, currentUserId));
         setMessagesByContact((previous) => ({
           ...previous,
@@ -257,6 +269,15 @@ export default function MessagesPage() {
           ...previous,
           [conversationId]: (previous[conversationId] ?? 0) + 1,
         }));
+        dispatchUnreadCountEvent("messages:unread-increment", conversationId);
+      } else if (senderId !== currentUserId) {
+        markMessageConversationRead(senderId)
+          .then(() =>
+            dispatchUnreadCountEvent("messages:conversation-read", conversationId),
+          )
+          .catch((error) => {
+            setMessageError(error.message || "Unable to mark messages as read.");
+          });
       }
       setMessageError("");
     };
@@ -279,6 +300,7 @@ export default function MessagesPage() {
     setActiveId(contactId);
     setShowMobileChat(true);
     setMessageError("");
+    dispatchUnreadCountEvent("messages:conversation-read", contactId);
     setUnreadByContact((previous) => {
       if (!previous[contactId]) return previous;
       const next = { ...previous };
