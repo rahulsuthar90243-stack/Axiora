@@ -1,18 +1,90 @@
 import { NavLink, useLocation, useNavigate} from "react-router-dom";
 import { ChevronDown, LogOut } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import axioraLogo from "../assets/AXIORA.png";
 import { getNavigationByRole } from "../config/navigationConfig";
 import { useAuth } from "../context/AuthContext";
+import { useSocket } from "../context/SocketContext";
+import { getUnreadMessageCounts } from "../services/message";
 
 function Sidebar({ ticketsCount = 0, className = "" }) {
   // NOTE: if your AuthContext exposes a logout function under a different
   // name (e.g. signOut), change it here.
   const { user, logout } = useAuth();
+  const socket = useSocket();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [expandedGroups, setExpandedGroups] = useState({});
   const [mobileExpandedGroup, setMobileExpandedGroup] = useState(null);
+  const [unreadMessageCounts, setUnreadMessageCounts] = useState({});
+  const unreadCountRequest = useRef(0);
+  const pathnameRef = useRef(pathname);
+  pathnameRef.current = pathname;
+
+  useEffect(() => {
+    let active = true;
+    const requestVersion = ++unreadCountRequest.current;
+
+    if (user?.id) {
+      getUnreadMessageCounts()
+        .then((counts) => {
+          if (active && requestVersion === unreadCountRequest.current) {
+            setUnreadMessageCounts(counts);
+          }
+        })
+        .catch((error) => {
+          if (active) {
+            console.error("Unable to load unread message counts:", error);
+          }
+        });
+    } else {
+      setUnreadMessageCounts({});
+    }
+
+    const incrementUnread = (senderId) => {
+      if (!senderId) return;
+      unreadCountRequest.current += 1;
+      setUnreadMessageCounts((current) => ({
+        ...current,
+        [senderId]: (current[senderId] ?? 0) + 1,
+      }));
+    };
+    const clearUnread = (event) => {
+      const senderId = event.detail?.senderId;
+      if (!senderId) return;
+      unreadCountRequest.current += 1;
+      setUnreadMessageCounts((current) => {
+        if (!current[senderId]) return current;
+        const next = { ...current };
+        delete next[senderId];
+        return next;
+      });
+    };
+    const incrementUnreadFromEvent = (event) => {
+      incrementUnread(event.detail?.senderId);
+    };
+    const handleIncomingMessage = (payload) => {
+      const receiverId = String(payload.receiver?._id ?? payload.receiver ?? "");
+      const senderId = String(payload.sender?._id ?? payload.sender ?? "");
+      if (
+        receiverId === String(user?.id ?? "") &&
+        !pathnameRef.current.endsWith("/messages")
+      ) {
+        incrementUnread(senderId);
+      }
+    };
+
+    window.addEventListener("messages:unread-increment", incrementUnreadFromEvent);
+    window.addEventListener("messages:conversation-read", clearUnread);
+    socket?.on("receive_dm", handleIncomingMessage);
+
+    return () => {
+      active = false;
+      window.removeEventListener("messages:unread-increment", incrementUnreadFromEvent);
+      window.removeEventListener("messages:conversation-read", clearUnread);
+      socket?.off("receive_dm", handleIncomingMessage);
+    };
+  }, [socket, user?.id]);
   
   const handleLogout = async () => {
     await logout();
@@ -22,6 +94,10 @@ function Sidebar({ ticketsCount = 0, className = "" }) {
   const role = user?.role?.toLowerCase();
   const navigationItems = getNavigationByRole(role);
   const isMobileMenuOpen = Boolean(mobileExpandedGroup);
+  const totalUnreadMessages = Object.values(unreadMessageCounts).reduce(
+    (total, count) => total + count,
+    0,
+  );
 
   const displayName = user?.username ?? user?.name ?? "User";
   const displayRole = user?.role ?? "";
@@ -61,7 +137,10 @@ function Sidebar({ ticketsCount = 0, className = "" }) {
         <ul className="space-y-1">
           {navigationItems.map((item) => {
             const Icon = item.icon;
-            const showBadge = item.path?.includes("tickets") && ticketsCount > 0;
+            const isMessagesItem = item.path?.endsWith("/messages");
+            const badgeCount = isMessagesItem ? totalUnreadMessages : ticketsCount;
+            const showBadge =
+              (isMessagesItem || item.path?.includes("tickets")) && badgeCount > 0;
             const hasChildren = item.children?.length > 0;
             const childIsActive = item.children?.some(
               (child) => pathname === child.path || pathname.startsWith(`${child.path}/`)
@@ -169,10 +248,16 @@ function Sidebar({ ticketsCount = 0, className = "" }) {
                     <span className="hidden flex-1 truncate sm:block">{item.label}</span>
                     {showBadge && (
                       <>
-                        <span className="hidden min-w-5 rounded-full bg-[#321b65] px-1.5 py-0.5 text-center text-[10px] leading-4 text-[#b78aff] sm:block">
-                          {ticketsCount}
+                        <span className={`hidden min-w-5 rounded-full px-1.5 py-0.5 text-center text-[10px] leading-4 sm:block ${
+                          isMessagesItem
+                            ? "bg-blue-600 font-semibold text-white"
+                            : "bg-[#321b65] text-[#b78aff]"
+                        }`}>
+                          {badgeCount > 99 ? "99+" : badgeCount}
                         </span>
-                        <span className="sr-only">, {ticketsCount} notifications</span>
+                        <span className="sr-only">
+                          , {badgeCount} {isMessagesItem ? "unread messages" : "notifications"}
+                        </span>
                       </>
                     )}
                   </NavLink>
