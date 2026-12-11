@@ -8,8 +8,10 @@ import managerRouter from "./routers/deashboard.router/manager.router.js"
 import cors from "cors"
 import projectRouter from "./routers/project.router.js"
 import ticketRouter from "./routers/ticket.router.js"
+import taskRouter from "./routers/task.router.js"
 import expenseRouter from "./routers/deashboard.router/expenseRoutes.js"
 import revenueRouter from "./routers/deashboard.router/revenues.router.js"
+import MessageRouter from "./routers/socket.router.js"
 
 
 // import fs from "fs"
@@ -50,6 +52,7 @@ app.use("/api", employeeRouter);
 app.use("/api", managerRouter);
 app.use("/api", expenseRouter);
 app.use("/api", revenueRouter);
+app.use("/api", MessageRouter)
 
 // project Router
 
@@ -58,6 +61,7 @@ app.use("/api", projectRouter);
 //ticket router
 
 app.use("/api", ticketRouter);
+app.use("/api", taskRouter);
 
 
 export default app;

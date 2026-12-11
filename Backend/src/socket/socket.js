@@ -3,6 +3,7 @@ import jwt from "jsonwebtoken";
 import cookie from "cookie";
 import { message } from "../models/message.model.js";
 import { canMessageUser } from "../Utils/messagingAccess.js";
+import { logNotification } from "../Utils/logNotification.js";
 
 let io; //Keep this outside so that other files can also use it.
 
@@ -82,6 +83,21 @@ export const initSocket = (httpServer) => {
           receiver: receiverId,
           text: text.trim(),
         });
+
+        // Log the notification for the receiver
+        // const savedNotification = await logNotification({
+        //   recipient: receiverId,
+        //   sender: myId,
+        //   companyId: socket.user.companyId,
+        //   title: "New Direct Message",
+        //   message: `You have received a new message from user ${myId}.`,
+        //   type: "user",
+        //   entityType: "user",
+        //   entityId: myId,
+        // });
+        // if (savedNotification) {
+        //   io.to(`user:${receiverId}`).emit("notification_received");
+        // }
 
         // 2. Send the receiver live
         io.to(`user:${receiverId}`).emit("receive_dm", savedMessage);
