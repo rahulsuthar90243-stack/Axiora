@@ -13,6 +13,7 @@ import RevenueExpenseChart from "../../components/admin/RevenueExpenseChart.jsx"
 import ProjectStatusChart from "../../components/admin/ProjectStatusChart.jsx";
 import RecentUsers from "../../components/admin/RecenUsers.jsx";
 import ActivityFeed from "../../components/admin/ActivityFeed.jsx";
+import AiAssistant from "../../components/ai-assistant/AiAssistant.jsx";
 
 const MOCK_REVENUE_DATA = [
   { month: "Jan", revenue: 140000, expenses: 90000 },
@@ -111,6 +112,7 @@ export default function AdminDashboard() {
   ];
 
   return (
+    <>
     <PageWrapper>
       {/* Top: stat cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 xl:grid-cols-4">
@@ -145,5 +147,7 @@ export default function AdminDashboard() {
         </div>
       </div>
     </PageWrapper>
+    <AiAssistant />
+    </>
   );
 }
