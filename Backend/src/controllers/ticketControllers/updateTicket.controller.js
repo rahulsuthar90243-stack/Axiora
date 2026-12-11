@@ -119,7 +119,8 @@ import logActivity from "../../Utils/logActivity.js";
     else if (role === "manager") {
       const project = await projectModel.findOne({
         _id: ticket.project,
-        manager: id,
+        companyId: ticket.companyId,
+        $or: [{ manager: id }, { members: id }],
       });
 
       if (!project) {
