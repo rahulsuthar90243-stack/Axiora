@@ -37,7 +37,7 @@ router.patch("/notifications/read",
 );
 router.get("/users", 
     authMiddleware,
-    roleMiddleware("admin"),
+    roleMiddleware("admin", "manager", "employee"),
     getAllUser
 )
 
