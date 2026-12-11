@@ -17,7 +17,8 @@ import PaymentsPage from '../pages/admin/financePage/paymentsPage/paymentsPage.t
 import ExpensesPage from '../pages/admin/financePage/expensesPage/expensesPage.tsx';
 import RevenuesPage from '../pages/admin/financePage/revenuesPage/revenuesPage.tsx';
 import ApiDocs from '../pages/admin/ApiDocs';
-import SettingsPage from '../pages/admin/financePage/settingPage/setting.tsx';
+import SettingsPage from '../pages/admin/settingPage/setting.tsx';
+import MessagesPage from '../pages/MessagesPage/messagePage.jsx';
 import { useAuth } from '../context/AuthContext';
 import { ROLES } from '../config/navigationConfig';
 const Placeholder = ({ name }) => <div>{name} page under construction.</div>;
@@ -65,6 +66,7 @@ export default createRoutesFromElements(
       <Route id="admin-projects" path="projects" element={<ProjectPage />} />
       <Route id="admin-customers" path="customers" element={<CustomerPage />} />
       <Route id="admin-tickets" path="tickets" element={<TicketManagementPage />} />
+      <Route id="admin-messages" path="messages" element={<MessagesPage />} />
       <Route id="admin-finance-dashboard" path="finance/dashboard" element={<FinanceDashboard />} />
       <Route id="admin-finance-invoices" path="finance/invoices" element={<InvoicePage />} />
       <Route id="admin-finance-payments" path="finance/payments" element={<PaymentsPage />} />

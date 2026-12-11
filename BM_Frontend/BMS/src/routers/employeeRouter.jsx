@@ -9,6 +9,7 @@ import DashboardLayout from '../layouts/DashboardLayout';
 import { useAuth } from '../context/AuthContext';
 import { ROLES } from '../config/navigationConfig';
 import TicketManagementPage from '../pages/admin/ticketPage/tickets.jsx';
+import MessagesPage from '../pages/MessagesPage/messagePage.jsx';
 
 const Placeholder = ({ name }) => (
   <div className="rounded-xl bg-white p-6 shadow-sm text-slate-700">{name} page under construction.</div>
@@ -58,7 +59,7 @@ export default createRoutesFromElements(
       <Route id="employee-time-tracking" path="time-tracking" element={<Placeholder name="Time Tracking" />} />
       <Route id="employee-schedule" path="schedule" element={<Placeholder name="Schedule" />} />
       <Route id="employee-calendar" path="calendar" element={<Placeholder name="Calendar" />} />
-      <Route id="employee-messages" path="messages" element={<Placeholder name="Messages" />} />
+      <Route id="employee-messages" path="messages" element={<MessagesPage />} />
       <Route id="employee-settings" path="settings" element={<Placeholder name="Settings" />} />
       <Route id="employee-profile" path="profile" element={<Placeholder name="Profile" />} />
     </Route>
