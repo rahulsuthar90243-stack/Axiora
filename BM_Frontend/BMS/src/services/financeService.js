@@ -167,8 +167,8 @@ async function getCurrentProfile(signal) {
   return apiRequest("/profile", { signal });
 }
 
-async function updateCurrentProfile(userId, profileData) {
-  return apiRequest(`/users/${encodeURIComponent(userId)}`, {
+async function updateCurrentProfile(profileData) {
+  return apiRequest("/profile", {
     method: "PATCH",
     body: JSON.stringify(profileData),
   });
