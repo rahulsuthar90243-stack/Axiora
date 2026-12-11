@@ -113,7 +113,19 @@ export default function ConversationList({
                     {c.time}
                   </span>
                 </div>
-                <p className="mt-0.5 truncate text-xs text-slate-500">{c.preview}</p>
+                <div className="mt-0.5 flex min-w-0 items-center gap-2">
+                  <p className="min-w-0 flex-1 truncate text-xs text-slate-500">
+                    {c.preview}
+                  </p>
+                  {c.unread > 0 && (
+                    <span
+                      className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-blue-600 px-1.5 text-[10px] font-semibold leading-none text-white"
+                      aria-label={`${c.unread} unread messages`}
+                    >
+                      {c.unread > 99 ? "99+" : c.unread}
+                    </span>
+                  )}
+                </div>
               </div>
             </button>
           </li>
