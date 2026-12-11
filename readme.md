@@ -1,46 +1,51 @@
 # Axiora Business Operations Platform
 
-Axiora is a role-based business operations platform for managing company users, projects, support tickets, notifications, finance records, and role-specific dashboards. It contains a React/Vite frontend and an Express/MongoDB backend.
+Axiora is a company-scoped business operations platform for managing users, projects, tasks, support tickets, direct messages, notifications, finance records, and role-specific dashboards.
+
+The repository contains:
+
+- a React 19 and Vite frontend;
+- an Express 5 and MongoDB backend;
+- JWT-based authentication;
+- role-based access control;
+- Socket.IO realtime messaging and notifications;
+- OpenAPI 3 API documentation.
 
 ![Axiora business operations platform preview](./BM_Frontend/BMS/src/assets/AXIORAPlatform.png)
 
-## Features
+## Core Features
 
-- Split registration flow:
-  - create a company workspace and initial administrator account;
-  - join an existing workspace using a workspace code or invite link.
-- JWT authentication through an HTTP-only `token` cookie or the `Authorization: Bearer <token>` header.
-- Pending approval workflow for users requesting workspace access.
-- Role-based navigation and route protection for admin, manager, employee, and customer users.
-- Admin user management, including creating managed users, updating details, changing access status, and assigning roles.
-- Company-scoped project management with project members and project status tracking.
-- Drag-and-drop Kanban-style ticket management with status, priority, assignee, project, due date, overdue indicators, and ticket updates.
-- Admin dashboard, project and ticket views, customer dashboard, notifications, and a BMP API documentation page.
-- Finance, revenue, payment, expense, invoice, and settings pages for the admin section.
-- OpenAPI 3 specification for the available backend API.
+- Company creation with an initial administrator account.
+- Workspace joining through a workspace code or invite link.
+- Pending, approved, and rejected user access statuses.
+- Role-based navigation for admin, manager, employee, and customer users.
+- Company-scoped user, project, task, ticket, and finance management.
+- Kanban-style ticket workflows with priority, assignee, due date, and status updates.
+- Manager task assignment, employee task status updates, and task reports.
+- Direct messaging with unread counts and read receipts.
+- Realtime Socket.IO updates for messages and notifications.
+- Notification dropdown with unread badges and activity timestamps.
+- Admin activity logs and dashboard analytics.
+- Revenue, expense, invoice, and payment management.
+- Settings and account profile management.
+- AI assistant interface in the admin dashboard.
+- Embedded OpenAPI documentation portal.
 
 ## Technology Stack
 
 | Area | Technology |
 | --- | --- |
-| Frontend | React 19, React Router, Vite, Tailwind CSS, Lucide icons, Recharts, dnd-kit |
+| Frontend | React 19, React Router 7, Vite 8, Tailwind CSS 4 |
+| UI | Lucide React, Recharts, dnd-kit |
+| Realtime | Socket.IO Client |
 | Backend | Node.js, Express 5 |
-| Database | MongoDB with Mongoose |
+| Database | MongoDB, Mongoose |
 | Authentication | JWT, bcrypt, HTTP-only cookies |
 | API documentation | OpenAPI 3 JSON |
 
-## Project Layout
+## Project Structure
 
 ```text
-Backend/
-  server.js
-  src/
-    app.js
-    controllers/
-    models/
-    routers/
-    authenticatio.Middleware/
-    docs/openapi.json
 BM_Frontend/BMS/
   src/
     App.jsx
@@ -52,6 +57,22 @@ BM_Frontend/BMS/
     pages/
     routers/
     services/
+  package.json
+
+Backend/
+  server.js
+  src/
+    app.js
+    authenticatio.Middleware/
+    controllers/
+    Database/
+    docs/openapi.json
+    models/
+    routers/
+    socket/
+    Utils/
+  package.json
+
 testing.md
 readme.md
 ```
@@ -62,9 +83,9 @@ readme.md
 - npm
 - MongoDB, local or hosted
 
-## Local Setup
+## Local Development
 
-### 1. Start the backend
+### 1. Configure and start the backend
 
 ```bash
 cd Backend
@@ -79,19 +100,26 @@ MONGODB_URL=mongodb://127.0.0.1:27017
 DB_NAME=business_management
 JWT_SECRET=replace_with_a_long_random_secret
 NODE_ENV=development
+FRONTEND_URL=http://localhost:5173
 ```
 
-Both `MONGODB_URL` and `JWT_SECRET` are required. `DB_NAME` is used for the MongoDB connection.
+`MONGODB_URL` and `JWT_SECRET` are required. `DB_NAME` selects the MongoDB database name.
 
-Start the API:
+Start the API and Socket.IO server:
 
 ```bash
 npm run dev
 ```
 
-Use `npm start` for a normal Node.js process. The API is available at `http://localhost:4000/api`, and `GET /` returns `Business Management System`.
+Production-style process:
 
-### 2. Start the frontend
+```bash
+npm start
+```
+
+The backend runs at `http://localhost:4000`. The API is mounted under `/api`, and `GET /` returns `Business Management System`.
+
+### 2. Configure and start the frontend
 
 Open a second terminal:
 
@@ -101,143 +129,204 @@ npm install
 npm run dev
 ```
 
-Vite serves the frontend at `http://localhost:5173` by default.
+The frontend is available at `http://localhost:5173` by default.
 
-The frontend development setup currently uses `http://localhost:4000` directly for authentication and API requests. CORS permits local localhost origins.
+Create `BM_Frontend/BMS/.env` if custom backend URLs are needed:
+
+```env
+VITE_API_URL=http://localhost:4000/api
+VITE_SOCKET_URL=http://localhost:4000
+```
+
+The current frontend service modules primarily use `http://localhost:4000/api`. Update them together with environment and deployment configuration when changing hosts.
 
 ## Frontend Routes
 
-### Entry points
+### Public routes
 
 | Route | Purpose |
 | --- | --- |
-| `/` | Redirect to the appropriate role dashboard or registration page |
+| `/` | Redirect to the appropriate dashboard or login page |
 | `/register` | Choose company creation or workspace joining |
-| `/register/company` | Create a company workspace and initial admin account |
-| `/register/join` | Submit an access request using a workspace code or invite link |
+| `/register/company` | Create a company and initial admin |
+| `/register/join` | Submit an employee access request |
 | `/login` | Sign in to an approved account |
 
-### Admin
+### Admin routes
 
-| Route | Status |
+| Route | Purpose |
 | --- | --- |
-| `/admin/dashboard` | Implemented dashboard |
-| `/admin/users` | Implemented user management |
-| `/admin/customers` | Customer list page |
-| `/admin/projects` | Implemented project management |
-| `/admin/tickets` | Implemented ticket management |
+| `/admin/dashboard` | Admin dashboard |
+| `/admin/users` | User management |
+| `/admin/projects` | Project management |
+| `/admin/customers` | Customer management |
+| `/admin/tickets` | Ticket management |
+| `/admin/messages` | Direct messaging |
 | `/admin/finance/dashboard` | Finance dashboard |
 | `/admin/finance/invoices` | Invoice management |
 | `/admin/finance/payments` | Payment management |
 | `/admin/finance/expenses` | Expense management |
 | `/admin/finance/revenue` | Revenue management |
-| `/admin/settings` | Settings page |
-| `/admin/api-docs` | Embedded API documentation portal |
+| `/admin/settings` | Account and appearance settings |
+| `/admin/api-docs` | API documentation portal |
 
-### Role sections
+### Manager routes
 
-- `/manager/*` contains manager ticket management plus placeholders for dashboards, projects, team members, reports, calendar, messages, and settings.
-- `/employee/*` contains employee ticket management plus placeholders for tasks, projects, time tracking, schedule, calendar, messages, settings, and profile.
-- `/customer/*` contains a customer dashboard and ticket management; other customer destinations are placeholders.
+| Route | Purpose |
+| --- | --- |
+| `/manager/dashboard` | Manager dashboard |
+| `/manager/projects` | Project overview |
+| `/manager/team-members` | Team directory |
+| `/manager/tasks` | Task management |
+| `/manager/tickets` | Ticket management |
+| `/manager/reports` | Delivery and progress reports |
+| `/manager/messages` | Direct messaging |
+| `/manager/settings` | Settings |
 
-## Registration and Access Roles
+### Employee routes
 
-Company registration creates the first user with the `admin` role and approved access.
+| Route | Purpose |
+| --- | --- |
+| `/employee/dashboard` | Employee dashboard |
+| `/employee/tasks` | Assigned task management |
+| `/employee/projects` | Project overview |
+| `/employee/tickets` | Ticket management |
+| `/employee/time-tracking` | Time tracking page |
+| `/employee/calendar` | Calendar page |
+| `/employee/messages` | Direct messaging |
+| `/employee/settings` | Settings |
+| `/employee/profile` | Profile |
 
-Users joining a workspace submit a pending access request. The new account is assigned the `employee` role until an admin approves or rejects it. User roles are:
+### Customer routes
+
+| Route | Purpose |
+| --- | --- |
+| `/customer/dashboard` | Customer dashboard |
+| `/customer/projects` | Customer projects |
+| `/customer/tickets` | Support tickets |
+| `/customer/messages` | Direct messaging |
+| `/customer/invoices` | Invoice page |
+| `/customer/documents` | Documents page |
+| `/customer/settings` | Settings |
+
+## Roles and Access
+
+Supported roles:
 
 - `admin`
 - `manager`
 - `employee`
 - `customer`
 
-Only approved users can log in.
+Company registration creates the first approved account with the `admin` role.
+
+Workspace join requests create a pending `employee` account by default. An admin can approve, reject, update, or assign roles to managed users. Only approved accounts can log in.
+
+Access statuses:
+
+- `pending`
+- `approved`
+- `rejected`
 
 ## API Reference
 
-All API paths below are mounted under `/api`. Protected endpoints require a valid login token.
+All REST API paths are mounted under `/api`. Protected endpoints require a valid JWT cookie or bearer token.
 
 ### Authentication and company access
 
 | Method | Path | Access | Purpose |
 | --- | --- | --- | --- |
-| `POST` | `/api/company` | Public | Create a company and initial admin account |
-| `POST` | `/api/register` | Public | Submit a workspace join/access request |
-| `POST` | `/api/login` | Public | Sign in with email and password |
+| `POST` | `/api/company` | Public | Create a company and initial admin |
+| `POST` | `/api/register` | Public | Submit a workspace join request |
+| `POST` | `/api/login` | Public | Sign in and create a session |
 | `POST` | `/api/logout` | Authenticated | Clear the login cookie |
-| `GET` | `/api/profile` | Authenticated | Get the signed-in user's profile |
+| `GET` | `/api/profile` | Authenticated | Get the current user profile |
 | `GET` | `/api/getcompany/:adminId` | Admin | Get company information |
-| `POST` | `/api/approve/:userId` | Admin | Approve a pending access request |
-| `POST` | `/api/reject/:userId` | Admin | Reject a pending access request |
-
-Company registration requires `companyName`, `companyEmail`, `workspaceCode`, and complete `contactDetails`. Join requests require `username`, `email`, `workspaceCode`, and `password`.
+| `POST` | `/api/approve/:userId` | Admin | Approve a pending user |
+| `POST` | `/api/reject/:userId` | Admin | Reject a pending user |
 
 ### Users and notifications
 
 | Method | Path | Access | Purpose |
 | --- | --- | --- | --- |
-| `GET` | `/api/users` | Admin | List users in the administrator's company |
-| `POST` | `/api/users` | Admin | Create a managed company user |
-| `PATCH` | `/api/users/:userId` | Admin | Update username, email, role, or access status |
-| `PATCH` | `/api/users/:userId/role` | Admin, manager | Change a user's role |
+| `GET` | `/api/users` | Admin, manager, employee | List available company users |
+| `POST` | `/api/users` | Admin | Create a managed user |
+| `PATCH` | `/api/users/:userId` | Admin | Update user details or access |
+| `PATCH` | `/api/users/:userId/role` | Admin, manager | Change a user role |
 | `GET` | `/api/notifications` | Authenticated | Get recent notifications |
 | `PATCH` | `/api/notifications/read` | Authenticated | Mark notifications as read |
 | `GET` | `/api/activity/logs` | Authenticated | Get activity logs |
-
-Managed user access statuses are `pending`, `approved`, and `rejected`.
 
 ### Dashboards
 
 | Method | Path | Access | Purpose |
 | --- | --- | --- | --- |
 | `GET` | `/api/admin` | Admin | Admin dashboard data |
-| `GET` | `/api/status/card` | Admin | Admin status cards |
+| `GET` | `/api/status/card` | Admin | Dashboard summary cards |
 | `GET` | `/api/status/project` | Admin | Project status summary |
 | `GET` | `/api/manager` | Admin, manager | Manager dashboard data |
 | `GET` | `/api/employee` | Admin, manager, employee | Employee dashboard data |
 | `GET` | `/api/customer` | Authenticated | Customer dashboard data |
 
-### Projects
+### Projects and tasks
 
 | Method | Path | Access | Purpose |
 | --- | --- | --- | --- |
 | `POST` | `/api/project` | Admin, manager | Create a project |
 | `PATCH` | `/api/project/:projectId` | Admin, manager | Update a project |
 | `DELETE` | `/api/project/:projectId` | Admin, manager | Delete a project |
-| `GET` | `/api/get/project` | Authenticated | List projects visible to the signed-in user |
-| `GET` | `/api/employees` | Admin, manager, employee | List company employees |
+| `GET` | `/api/get/project` | Authenticated | List visible projects |
 | `POST` | `/api/:projectId/members` | Authenticated | Add a project member |
-
-Project statuses are `planned`, `active`, `on-hold`, `completed`, and `cancelled`.
+| `GET` | `/api/employees` | Admin, manager, employee | List company employees |
+| `POST` | `/api/task/:projectId` | Admin, manager | Create a task |
+| `GET` | `/api/tasks` | Admin, manager, employee | List visible tasks |
+| `PATCH` | `/api/task/:taskId/status` | Admin, manager, employee | Update task status |
+| `DELETE` | `/api/task/:taskId` | Admin, manager, employee | Delete a task |
 
 ### Tickets
 
 | Method | Path | Access | Purpose |
 | --- | --- | --- | --- |
-| `POST` | `/api/ticket/:projectId` | Authenticated | Create a project ticket |
+| `POST` | `/api/ticket/:projectId` | Authenticated | Create a ticket |
 | `GET` | `/api/tickets` | Authenticated | List visible tickets |
 | `POST` | `/api/update/ticket/:ticketId` | Authenticated | Update a ticket |
 | `POST` | `/api/delete/ticket/:ticketId` | Authenticated | Delete a ticket |
 
-Ticket statuses include `open`, `in_progress`, `in_review`, `resolved`, `closed`, and `escalated`. Priorities are `low`, `medium`, `high`, and `critical`.
+Ticket statuses include `open`, `in_progress`, `in_review`, `resolved`, `closed`, and `escalated`. Priorities include `low`, `medium`, `high`, and `critical`.
+
+### Messaging
+
+| Method | Path | Access | Purpose |
+| --- | --- | --- | --- |
+| `GET` | `/api/messages/unread-counts` | Authenticated | Get unread message counts |
+| `GET` | `/api/messages/:otherUserId` | Authenticated | Get conversation messages |
+| `PATCH` | `/api/messages/:otherUserId/read` | Authenticated | Mark a conversation as read |
+
+Messaging is also available over Socket.IO. Connect only after authentication and join the private `user:<userId>` room. Events include direct-message delivery and notification refresh events.
 
 ### Finance
 
-The backend also exposes expense, revenue, invoice, manual payment, and payment endpoints under `/api`. Review `Backend/src/routers/` and `Backend/src/docs/openapi.json` for the exact mounted paths and payloads.
+Expense, revenue, invoice, payment, and manual payment endpoints are mounted under `/api`. The exact router definitions are in `Backend/src/routers/` and `Backend/src/docs/openapi.json`.
 
 ## Authentication and Security
 
-The API accepts the `token` HTTP-only cookie or a bearer token in the `Authorization` header.
+The API accepts authentication from:
 
-- Login and company registration set the authentication cookie.
-- Keep `JWT_SECRET` private and replace the development secret in production.
-- Use HTTPS in production and set `NODE_ENV=production` so the cookie is marked secure.
-- Do not commit real MongoDB credentials or JWT secrets.
-- API and frontend origins should be reviewed before deployment.
+- the HTTP-only `token` cookie; or
+- the `Authorization: Bearer <token>` header.
+
+Security recommendations:
+
+- Keep `JWT_SECRET` private and rotate it for production.
+- Use HTTPS in production.
+- Set `NODE_ENV=production` so authentication cookies are marked secure.
+- Never commit real MongoDB credentials or JWT secrets.
+- Restrict CORS origins explicitly for public deployments.
+- Review Socket.IO origins and credentials with the deployed frontend domain.
 
 ## Testing
 
-The repository includes `testing.md` with authentication, role authorization, registration, user management, project, ticket, security, responsive UI, and end-to-end smoke test scenarios.
+The repository includes `testing.md` with test scenarios for authentication, registration, role authorization, user management, projects, tickets, tasks, security, responsive UI, messaging, and end-to-end smoke tests.
 
 Before manual testing:
 
@@ -246,8 +335,11 @@ Before manual testing:
 3. Start the frontend on port `5173`.
 4. Create a company through `/register/company`.
 5. Use `/register/join` to test pending employee access.
-6. Approve or reject requests through the admin user management page.
+6. Approve or reject requests through admin user management.
+7. Test messaging between approved users.
 
 ## API Documentation
 
-The OpenAPI specification is stored at `Backend/src/docs/openapi.json`. The frontend includes an admin API documentation page at `/admin/api-docs`.
+The OpenAPI specification is stored at `Backend/src/docs/openapi.json`.
+
+The frontend exposes the documentation portal at `/admin/api-docs` for admin users.

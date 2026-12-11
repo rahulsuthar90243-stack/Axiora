@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import PageWrapper from "../../components/PageWrapper";
+import { Eye, EyeOff, LockKeyhole, Mail, ShieldCheck } from "lucide-react";
+import logo from "../../assets/AXIORA.png";
 import { useAuth } from "../../context/AuthContext";
 
 const REDIRECT_AFTER_LOGIN = "/"; // change to your dashboard route
@@ -127,117 +128,185 @@ export default function Login() {
   };
 
   const inputClass = (hasError) =>
-    `w-full p-2 border rounded focus:outline-none focus:ring-2 focus:ring-violet-500 ${
-      hasError ? "border-red-500" : "border-gray-300"
+    `h-12 w-full rounded-lg border bg-white px-3 text-sm text-[#29263d] outline-none transition placeholder:text-[#aaa8b8] focus:border-violet-500 focus:ring-2 focus:ring-violet-100 disabled:cursor-not-allowed disabled:bg-[#faf9fc] ${
+      hasError ? "border-red-400" : "border-[#e8e6ef]"
     }`;
 
   return (
-    <PageWrapper>
-      <div className="max-w-md mx-auto bg-white p-8 rounded shadow">
-        <h2 className="text-2xl font-semibold mb-6 text-center">Log in</h2>
+    <main className="min-h-screen bg-[#f7f7fb] px-4 py-8 text-[#29263d] sm:px-6 sm:py-12">
+      <div className="mx-auto flex w-full max-w-[460px] flex-col items-center">
+        <Link
+          to="/register"
+          aria-label="Axiora registration options"
+          className="rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-600"
+        >
+          <img
+            src={logo}
+            alt="Axiora"
+            className="h-12 w-12 rounded-lg object-cover"
+          />
+        </Link>
 
-        {successMessage && (
-          <div
-            role="status"
-            className="p-3 mb-4 text-green-600 bg-green-100 rounded"
-          >
-            {successMessage}
-          </div>
-        )}
-        {serverError && (
-          <div role="alert" className="p-3 mb-4 text-red-600 bg-red-100 rounded">
-            {serverError}
-          </div>
-        )}
+        <p className="mt-6 text-xs font-bold uppercase tracking-[0.16em] text-violet-600">
+          Welcome back
+        </p>
+        <h1 className="mt-2 text-center text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">
+          Sign in to your workspace
+        </h1>
+        <p className="mt-2 text-center text-sm leading-relaxed text-[#77758a]">
+          Enter your work account details to continue.
+        </p>
 
-        <form onSubmit={handleSubmit} noValidate>
-          <div className="mb-4">
-            <label className="block text-sm font-medium mb-1" htmlFor="email">
-              Email
-            </label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              inputMode="email"
-              value={form.email}
-              onChange={handleChange("email")}
-              className={inputClass(!!errors.email)}
-              disabled={submitting}
-              aria-invalid={!!errors.email}
-              aria-describedby={errors.email ? "email-error" : undefined}
-            />
-            {errors.email && (
-              <p id="email-error" className="text-xs text-red-500 mt-1">
-                {errors.email}
-              </p>
-            )}
+        <section className="mt-7 w-full rounded-2xl border border-[#e7e5ef] bg-white p-5 shadow-sm sm:p-8">
+          <div className="mb-6 flex items-center gap-3 rounded-xl bg-[#faf9fc] px-3.5 py-3">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-violet-100 text-violet-700">
+              <ShieldCheck className="size-4" aria-hidden="true" />
+            </span>
+            <p className="text-xs leading-relaxed text-[#77758a]">
+              Secure sign-in for your Axiora business workspace.
+            </p>
           </div>
 
-          <div className="mb-6">
-            <label className="block text-sm font-medium mb-1" htmlFor="password">
-              Password
-            </label>
-            <div className="relative">
-              <input
-                id="password"
-                name="password"
-                type={showPassword ? "text" : "password"}
-                autoComplete="current-password"
-                value={form.password}
-                onChange={handleChange("password")}
-                className={`${inputClass(!!errors.password)} pr-16`}
-                disabled={submitting}
-                aria-invalid={!!errors.password}
-                aria-describedby={errors.password ? "password-error" : undefined}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((s) => !s)}
-                disabled={submitting}
-                aria-label={showPassword ? "Hide password" : "Show password"}
-                aria-pressed={showPassword}
-                className="absolute inset-y-0 right-0 px-3 text-sm text-violet-600 disabled:opacity-50"
-              >
-                {showPassword ? "Hide" : "Show"}
-              </button>
+          {successMessage && (
+            <div
+              role="status"
+              className="mb-5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-800"
+            >
+              {successMessage}
             </div>
-            {errors.password && (
-              <p id="password-error" className="text-xs text-red-500 mt-1">
-                {errors.password}
-              </p>
-            )}
-          </div>
+          )}
+          {serverError && (
+            <div
+              role="alert"
+              className="mb-5 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700"
+            >
+              {serverError}
+            </div>
+          )}
 
-          <button
-            type="submit"
-            disabled={submitting || !!successMessage}
-            className="w-full py-2 rounded bg-violet-600 text-white font-semibold disabled:opacity-50"
+          <form onSubmit={handleSubmit} noValidate>
+            <div className="mb-4">
+              <label
+                className="text-sm font-medium text-[#38354b]"
+                htmlFor="email"
+              >
+                Work email
+              </label>
+              <div className="relative mt-1.5">
+                <Mail
+                  className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#aaa8b8]"
+                  aria-hidden="true"
+                />
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  inputMode="email"
+                  placeholder="you@company.com"
+                  value={form.email}
+                  onChange={handleChange("email")}
+                  className={`${inputClass(!!errors.email)} pl-10`}
+                  disabled={submitting}
+                  aria-invalid={!!errors.email}
+                  aria-describedby={errors.email ? "email-error" : undefined}
+                />
+              </div>
+              {errors.email && (
+                <p id="email-error" className="mt-1 text-xs text-red-600">
+                  {errors.email}
+                </p>
+              )}
+            </div>
+
+            <div className="mb-6">
+              <label
+                className="text-sm font-medium text-[#38354b]"
+                htmlFor="password"
+              >
+                Password
+              </label>
+              <div className="relative mt-1.5">
+                <LockKeyhole
+                  className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#aaa8b8]"
+                  aria-hidden="true"
+                />
+                <input
+                  id="password"
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  placeholder="Enter your password"
+                  value={form.password}
+                  onChange={handleChange("password")}
+                  className={`${inputClass(!!errors.password)} pl-10 pr-12`}
+                  disabled={submitting}
+                  aria-invalid={!!errors.password}
+                  aria-describedby={
+                    errors.password ? "password-error" : undefined
+                  }
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((s) => !s)}
+                  disabled={submitting}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showPassword}
+                  className="absolute inset-y-0 right-0 flex items-center px-3 text-violet-600 transition hover:text-violet-700 disabled:opacity-50"
+                >
+                  {showPassword ? (
+                    <EyeOff className="size-4" aria-hidden="true" />
+                  ) : (
+                    <Eye className="size-4" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+              {errors.password && (
+                <p id="password-error" className="mt-1 text-xs text-red-600">
+                  {errors.password}
+                </p>
+              )}
+            </div>
+
+            <button
+              type="submit"
+              disabled={submitting || !!successMessage}
+              className="cursor-pointer flex h-12 w-full items-center justify-center rounded-lg bg-violet-600 text-sm font-semibold text-white transition-colors hover:bg-violet-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {submitting ? (
+                <span className="flex items-center justify-center gap-2">
+                  <svg
+                    className="size-5 animate-spin"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      fill="currentColor"
+                      d="M12 2a10 10 0 0 1 9.95 8.129l-1.84.454a8 8 0 1 0-16.29 0l-1.84-.454A10 10 0 0 1 12 2z"
+                    />
+                  </svg>
+                  <span>Signing in…</span>
+                </span>
+              ) : (
+                "Sign in"
+              )}
+            </button>
+          </form>
+        </section>
+
+        <p className="mt-6 text-center text-sm text-[#77758a]">
+          New to Axiora?{" "}
+          <Link
+            to="/register"
+            className="font-semibold text-violet-600 hover:underline"
           >
-            {submitting ? (
-              <span className="flex items-center justify-center space-x-2">
-                <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    fill="currentColor"
-                    d="M12 2a10 10 0 0 1 9.95 8.129l-1.84.454a8 8 0 1 0-16.29 0l-1.84-.454A10 10 0 0 1 12 2z"
-                  />
-                </svg>
-                <span>Logging in…</span>
-              </span>
-            ) : (
-              "Log in"
-            )}
-          </button>
-        </form>
-
-        <div className="mt-6 text-center text-sm text-gray-600">
-          Don't have an account?{" "}
-          <Link to="/register" className="text-violet-600">
-            Register
+            Create or join a workspace
           </Link>
-        </div>
+        </p>
+        <p className="mt-3 text-center text-xs text-[#858397]">
+          Need access? Ask your company administrator for an invitation.
+        </p>
       </div>
-    </PageWrapper>
+    </main>
   );
 }

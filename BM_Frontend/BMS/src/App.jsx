@@ -8,6 +8,7 @@ import CompanyRegister from './pages/auth/companyRegister.jsx';
 import UserRegister from './pages/auth/UserRegister.jsx';
 import Login from './pages/auth/Login.jsx';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
+import { SocketProvider } from './context/SocketContext.jsx';
 
 function RoleHomeRedirect() {
   const { user, loading } = useAuth();
@@ -69,6 +70,8 @@ const router = createBrowserRouter([
 
 export const App = () => (
   <AuthProvider>
-    <RouterProvider router={router} />
+    <SocketProvider>
+      <RouterProvider router={router} />
+    </SocketProvider>
   </AuthProvider>
 );

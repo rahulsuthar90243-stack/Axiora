@@ -260,7 +260,7 @@ export default function ManagerDashboard() {
         </p>
       )}
 
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      {/* <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-xl font-semibold text-slate-900">Team overview</h1>
           <p className="mt-1 text-sm text-slate-500">
@@ -279,16 +279,8 @@ export default function ManagerDashboard() {
               year: "numeric",
             }).format(new Date())}
           </button>
-          {/* <button
-            type="button"
-            onClick={() => navigate("/manager/tasks")}
-            className="inline-flex h-9 items-center gap-2 rounded-md bg-blue-600 px-3.5 text-xs font-semibold text-white shadow-sm hover:bg-blue-700 cursor-pointer"
-          >
-            <Plus className="size-4" aria-hidden="true"/>
-            Create task
-          </button> */}
         </div>
-      </header>
+      </header> */}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 xl:grid-cols-4">
         {statCards.map(({ id, ...stat }) => (

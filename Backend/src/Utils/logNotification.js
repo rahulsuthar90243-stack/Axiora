@@ -10,7 +10,7 @@ export const logNotification = async ({
   entityId,
 }) => {
   try {
-    await notification.create({
+    return await notification.create({
       recipient,
       sender,
       companyId,
@@ -21,7 +21,8 @@ export const logNotification = async ({
       entityId,
     });
   } catch (error) {
-    console.error("Activity logging failed:", error.message);
+    console.error("Notification logging failed:", error);
+    return null;
   }
 };
 

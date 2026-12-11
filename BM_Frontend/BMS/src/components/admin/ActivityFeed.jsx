@@ -24,6 +24,20 @@ const getAvatarColor = (name = "") => {
   return AVATAR_COLORS[hash % AVATAR_COLORS.length];
 };
 
+const getActivityText = (item) => {
+  const description =
+    item.description ||
+    `${item.action || "updated"} ${item.entityType || "record"}`;
+  if (item.entityType !== "task") return description;
+
+  const compactDescription = description
+    .replace(/\s+(?:in|from) project:.*$/i, "")
+    .trim();
+  return compactDescription.length > 70
+    ? `${compactDescription.slice(0, 67).trimEnd()}...`
+    : compactDescription;
+};
+
 const formatTime = (value) => {
   const timestamp = value instanceof Date ? value.getTime() : Date.parse(value);
   if (!Number.isFinite(timestamp)) return "Unknown time";
@@ -126,9 +140,7 @@ export default function ActivityFeed({
                 typeof item.user === "string" && item.user.trim()
                   ? item.user
                   : "User";
-              const activityText =
-                item.description ||
-                `${item.action || "updated"} ${item.entityType || "record"}`;
+              const activityText = getActivityText(item);
 
               return (
                 <li

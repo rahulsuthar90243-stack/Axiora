@@ -15,10 +15,7 @@ import TeamMembersPage from '../pages/manager/teamMamber/TeamMembersPage.jsx';
 import TaskPage from '../pages/manager/task/taskPage.jsx';
 import Report from '../pages/manager/report/report.jsx';
 import SettingsPage from '../pages/admin/settingPage/setting.tsx';
-
-const Placeholder = ({ name }) => (
-  <div className="rounded-xl bg-white p-6 shadow-sm text-slate-700">{name} page under construction.</div>
-);
+import MessagesPage from '../pages/MessagesPage/messagePage.jsx';
 
 function RequireManagerRole() {
   const { user, loading } = useAuth();
@@ -63,7 +60,7 @@ export default createRoutesFromElements(
       <Route id="manager-tasks" path="tasks" element={<TaskPage />} />
       <Route id="manager-tickets" path="tickets" element={<TicketManagementPage />} />
       <Route id="manager-reports" path="reports" element={<Report />} />
-      <Route id="manager-messages" path="messages" element={<Placeholder name="Messages" />} />
+      <Route id="manager-messages" path="messages" element={<MessagesPage />} />
       <Route id="manager-settings" path="settings" element={<SettingsPage />} />
     </Route>
   </Route>
