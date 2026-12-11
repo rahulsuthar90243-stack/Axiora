@@ -16,7 +16,6 @@ import InvoicePage from '../pages/admin/financePage/invoicePage/invoice.jsx';
 import PaymentsPage from '../pages/admin/financePage/paymentsPage/paymentsPage.tsx';
 import ExpensesPage from '../pages/admin/financePage/expensesPage/expensesPage.tsx';
 import RevenuesPage from '../pages/admin/financePage/revenuesPage/revenuesPage.tsx';
-import ApiDocs from '../pages/admin/ApiDocs';
 import SettingsPage from '../pages/admin/settingPage/setting.tsx';
 import MessagesPage from '../pages/MessagesPage/messagePage.jsx';
 import { useAuth } from '../context/AuthContext';
@@ -75,7 +74,6 @@ export default createRoutesFromElements(
       <Route id="admin-finance-reports" path="finance/reports" element={<Placeholder name="Reports" />} />
       <Route id="admin-settings" path="settings" element={<SettingsPage />} />
       <Route id="admin-audit-logs" path="audit-logs" element={<Placeholder name="Audit Logs" />} />
-      <Route id="admin-api-docs" path="api-docs" element={<ApiDocs />} />
     </Route>
   </Route>
 );

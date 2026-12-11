@@ -12,7 +12,7 @@ export const getCompanyEmployees = async (req, res) => {
 
     const employees = await userModel
       .find({ companyId, role: "employee" })
-      .select("_id username email role")
+      .select("_id username email role isOnline")
       .sort({ username: 1 })
       .lean();
 
