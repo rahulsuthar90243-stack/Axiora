@@ -7,6 +7,7 @@ import {
 } from 'react-router-dom';
 import DashboardLayout from '../layouts/DashboardLayout';
 import AdminDashboard from '../pages/admin/AdminDashboard';
+import MyComponent from '../pages/copilot/copilot.jsx';
 import UserManagement from '../pages/admin/userManagementPage/userManagement.jsx';
 import CustomerPage from '../pages/admin/customerPage/customer.jsx';
 import ProjectPage from '../pages/admin/projectsPage/project';
@@ -60,6 +61,7 @@ export default createRoutesFromElements(
     >
       <Route id="admin-home" index element={<Navigate to="dashboard" replace />} />
       <Route id="admin-dashboard" path="dashboard" element={<AdminDashboard />} />
+      <Route id="admin-ai-copilot" path="ai-copilot" element={<MyComponent />} />
       {/* Placeholders for future admin pages */}
       <Route id="admin-users" path="users" element={<UserManagement />} />
       <Route id="admin-projects" path="projects" element={<ProjectPage />} />

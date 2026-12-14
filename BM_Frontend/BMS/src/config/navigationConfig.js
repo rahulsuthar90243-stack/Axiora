@@ -17,6 +17,7 @@ import {
   MessageSquareMore,
   FileText,
   Files,
+  Bot
 } from 'lucide-react';
 
 
@@ -32,6 +33,7 @@ const PATHS = Object.freeze({
   admin: {
     dashboard: '/admin/dashboard',
     users: '/admin/users',
+    Copilot: '/admin/ai-copilot',
     projects: '/admin/projects',
     customers: '/admin/customers',
     tickets: '/admin/tickets',
@@ -47,6 +49,7 @@ const PATHS = Object.freeze({
   },
   manager: {
     dashboard: '/manager/dashboard',
+    Copilot: '/manager/ai-copilot',
     projects: '/manager/projects',
     teamMembers: '/manager/team-members',
     tasks: '/manager/tasks',
@@ -60,7 +63,7 @@ const PATHS = Object.freeze({
     tasks: '/employee/tasks',
     projects: '/employee/projects',
     tickets: '/employee/tickets',
-    timeTracking: '/employee/time-tracking',
+    // timeTracking: '/employee/time-tracking',
     schedule: '/employee/schedule',
     calendar: '/employee/calendar',
     messages: '/employee/messages',
@@ -86,6 +89,7 @@ const PATHS = Object.freeze({
 const NAVIGATION_BY_ROLE = {
   [ROLES.ADMIN]: [
     { id: 'admin-dashboard', label: 'Dashboard', path: PATHS.admin.dashboard, icon: House },
+    { id: 'admin-ai-copilot', label: 'AI Copilot', path: PATHS.admin.Copilot, icon: Bot },
     { id: 'admin-users', label: 'User Management', path: PATHS.admin.users, icon: UsersRound },
     { id: 'admin-projects', label: 'Projects', path: PATHS.admin.projects, icon: Folder },
     { id: 'admin-customers', label: 'Customers', path: PATHS.admin.customers, icon: Briefcase },
@@ -108,6 +112,7 @@ const NAVIGATION_BY_ROLE = {
 
   [ROLES.MANAGER]: [
     { id: 'manager-dashboard', label: 'Dashboard', path: PATHS.manager.dashboard, icon: House },
+    { id: 'manager-ai-copilot', label: 'AI Copilot', path: PATHS.manager.Copilot, icon: Bot },
     { id: 'manager-projects', label: 'My Projects', path: PATHS.manager.projects, icon: Folder },
     { id: 'manager-team-members', label: 'Team Members', path: PATHS.manager.teamMembers, icon: UsersRound },
     { id: 'manager-tasks', label: 'Tasks', path: PATHS.manager.tasks, icon: ClipboardCheck },
@@ -122,7 +127,7 @@ const NAVIGATION_BY_ROLE = {
   { id: 'employee-tasks', label: 'My Tasks', path: PATHS.employee.tasks, icon: ClipboardCheck },
   { id: 'employee-projects', label: 'My Projects', path: PATHS.employee.projects, icon: Folder },
   { id: 'employee-tickets', label: 'Tickets', path: PATHS.employee.tickets, icon: Ticket },
-  { id: 'employee-time-tracking', label: 'Time Tracking', path: PATHS.employee.timeTracking, icon: Clock },
+  // { id: 'employee-time-tracking', label: 'Time Tracking', path: PATHS.employee.timeTracking, icon: Clock },
   { id: 'employee-calendar', label: 'Calendar', path: PATHS.employee.calendar, icon: Calendar },
   { id: 'employee-messages', label: 'Messages', path: PATHS.employee.messages, icon: MessageSquareMore },
   { id: 'employee-settings', label: 'Settings', path: PATHS.employee.settings, icon: Settings },

@@ -74,10 +74,10 @@ export default function TeamDirectory({
   const lastItem = Math.min(currentPage * PAGE_SIZE, members.length);
 
   return (
-    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-      <header className="flex items-center justify-between border-b border-slate-100 px-4 py-4 sm:px-5">
+    <section className="flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <header className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
         <div>
-          <h2 className="text-sm font-semibold text-slate-800">Team directory</h2>
+          <h2 className="text-base font-semibold text-slate-900">Team directory</h2>
           <p className="mt-1 text-xs text-slate-500">
             People in your manager workspace
           </p>
@@ -88,7 +88,7 @@ export default function TeamDirectory({
       </header>
 
       {members.length === 0 ? (
-        <div className="px-5 py-12 text-center">
+        <div className="flex flex-1 flex-col items-center justify-center px-6 py-12 text-center">
           <p className="text-sm font-medium text-slate-700">
             No team members found
           </p>
@@ -97,7 +97,7 @@ export default function TeamDirectory({
           </p>
         </div>
       ) : view === "table" ? (
-        <div className="overflow-x-auto">
+        <div className="flex-1 overflow-x-auto">
           <table className="w-full min-w-[560px] text-left">
             <thead className="bg-slate-50 text-[10px] font-medium uppercase tracking-wide text-slate-400">
               <tr>
@@ -165,7 +165,7 @@ export default function TeamDirectory({
           </table>
         </div>
       ) : (
-        <div className="grid gap-3 p-4 sm:grid-cols-2">
+        <div className="grid flex-1 content-start gap-3 p-4 sm:grid-cols-2">
           {visibleMembers.map((member) => (
             <article
               key={member.id}
@@ -207,7 +207,7 @@ export default function TeamDirectory({
         </div>
       )}
 
-      <footer className="flex flex-col gap-3 border-t border-slate-100 px-4 py-3 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+      <footer className="mt-auto flex flex-col gap-3 border-t border-slate-100 px-6 py-4 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
         <span>
           Showing {firstItem}–{lastItem} of {members.length} members
         </span>

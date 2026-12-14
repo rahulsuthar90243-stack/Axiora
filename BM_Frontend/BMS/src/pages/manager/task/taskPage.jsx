@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import PageWrapper from "../../../components/PageWrapper.jsx";
 import {
   createTask,
@@ -12,7 +12,61 @@ import TaskFormModal from "./TaskFormModal.jsx";
 import TaskHeader from "./taskHeader.jsx";
 import TaskTable from "./taskTable.jsx";
 
-export default function TaskPage() {
+const normalizeStatus = (task) =>
+  String(task?.status || "todo").toLowerCase().replaceAll("-", "_");
+
+function getTaskSummaryStats(tasks) {
+  const today = new Date();
+  const weekStart = new Date(today);
+  weekStart.setHours(0, 0, 0, 0);
+  weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
+  const weekEnd = new Date(weekStart);
+  weekEnd.setDate(weekEnd.getDate() + 7);
+  const activeTasks = tasks.filter(
+    (task) => !["done", "completed"].includes(normalizeStatus(task)),
+  );
+  const projectIds = new Set(
+    activeTasks
+      .map((task) => {
+        const project = task.project;
+        return String(
+          typeof project === "string" ? project : project?._id ?? project?.id ?? "",
+        );
+      })
+      .filter(Boolean),
+  );
+  const formatDate = (date) =>
+    new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(
+      date,
+    );
+
+  return {
+    activeTasks: activeTasks.length,
+    activeProjects: projectIds.size,
+    dueThisWeek: activeTasks.filter((task) => {
+      if (!task.dueDate) return false;
+      const dueDate = new Date(task.dueDate);
+      return !Number.isNaN(dueDate.getTime()) &&
+        dueDate >= weekStart &&
+        dueDate < weekEnd;
+    }).length,
+    dueDateRange: `${formatDate(weekStart)}–${formatDate(new Date(weekEnd.getTime() - 1))}`,
+    overdue: activeTasks.filter((task) => {
+      if (!task.dueDate) return false;
+      const dueDate = new Date(task.dueDate);
+      return !Number.isNaN(dueDate.getTime()) && dueDate < new Date(
+        today.getFullYear(),
+        today.getMonth(),
+        today.getDate(),
+      );
+    }).length,
+    awaitingReview: tasks.filter(
+      (task) => normalizeStatus(task) === "in_review",
+    ).length,
+  };
+}
+
+export default function TaskPage({ employeeView = false }) {
   const [tasks, setTasks] = useState([]);
   const [projects, setProjects] = useState([]);
   const [employees, setEmployees] = useState([]);
@@ -23,6 +77,7 @@ export default function TaskPage() {
   const [isFormOptionsLoading, setIsFormOptionsLoading] = useState(false);
   const [formError, setFormError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const employeeStats = useMemo(() => getTaskSummaryStats(tasks), [tasks]);
 
   useEffect(() => {
     let active = true;
@@ -56,7 +111,10 @@ export default function TaskPage() {
     setIsFormOptionsLoading(true);
     setFormError("");
 
-    Promise.all([getProjects(), getCompanyEmployees()])
+    Promise.all([
+      getProjects(),
+      employeeView ? Promise.resolve([]) : getCompanyEmployees(),
+    ])
       .then(([projectList, employeeList]) => {
         if (!active) return;
         setProjects(Array.isArray(projectList) ? projectList : []);
@@ -74,7 +132,7 @@ export default function TaskPage() {
     return () => {
       active = false;
     };
-  }, [isCreateOpen]);
+  }, [employeeView, isCreateOpen]);
 
   const handleCreateTask = useCallback(
     async (form) => {
@@ -84,9 +142,9 @@ export default function TaskPage() {
         const createdTask = await createTask(form.projectId, {
           title: form.title,
           description: form.description,
-          assignee: form.assignee || undefined,
+          ...(employeeView ? {} : { assignee: form.assignee || undefined }),
           priority: form.priority,
-          status: form.status,
+          status: employeeView ? "todo" : form.status,
           dueDate: form.dueDate || undefined,
         });
         const project = projects.find(
@@ -99,7 +157,7 @@ export default function TaskPage() {
           {
             ...createdTask,
             project: project || createdTask.project,
-            assignee: assignee || null,
+            assignee: employeeView ? createdTask.assignee : assignee || null,
           },
           ...current,
         ]);
@@ -110,7 +168,7 @@ export default function TaskPage() {
         setIsSaving(false);
       }
     },
-    [employees, projects],
+    [employeeView, employees, projects],
   );
 
   async function handleDeleteTask(task) {
@@ -150,19 +208,25 @@ export default function TaskPage() {
 
   return (
     <PageWrapper>
-      <TaskHeader onCreateTask={() => setIsCreateOpen(true)} />
+      <TaskHeader
+        stats={employeeView ? employeeStats : undefined}
+        employeeView={employeeView}
+        onCreateTask={() => setIsCreateOpen(true)}
+      />
       <TaskTable
         tasks={tasks}
         loading={loading}
         error={error}
         updatingTaskIds={updatingTaskIds}
-        onDeleteTask={handleDeleteTask}
+        onDeleteTask={employeeView ? undefined : handleDeleteTask}
         onUpdateTaskStatus={handleUpdateTaskStatus}
+        employeeView={employeeView}
       />
       {isCreateOpen && (
         <TaskFormModal
           projects={projects}
           employees={employees}
+          employeeView={employeeView}
           loading={isFormOptionsLoading}
           error={formError}
           saving={isSaving}
