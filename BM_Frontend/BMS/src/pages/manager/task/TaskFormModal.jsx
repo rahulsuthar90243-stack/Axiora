@@ -23,6 +23,7 @@ export default function TaskFormModal({
   loading,
   error,
   saving,
+  employeeView = false,
   onClose,
   onSubmit,
 }) {
@@ -75,7 +76,9 @@ export default function TaskFormModal({
               Create task
             </h2>
             <p className="mt-1 text-sm text-slate-500">
-              Add work to a project and assign it to a team member.
+              {employeeView
+                ? "Create a task for yourself in one of your projects."
+                : "Add work to a project and assign it to a team member."}
             </p>
           </div>
           <button
@@ -91,7 +94,9 @@ export default function TaskFormModal({
 
         {loading ? (
           <p className="py-8 text-center text-sm text-slate-500" role="status">
-            Loading projects and team members...
+            {employeeView
+              ? "Loading your projects..."
+              : "Loading projects and team members..."}
           </p>
         ) : (
           <form onSubmit={submitForm} className="space-y-4">
@@ -141,28 +146,30 @@ export default function TaskFormModal({
             </label>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <label className="block text-sm font-medium text-slate-700">
-                Assignee
-                <select
-                  name="assignee"
-                  value={form.assignee}
-                  onChange={updateField}
-                  disabled={!projectEmployees.length}
-                  className="mt-1.5 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-normal outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/15 disabled:bg-slate-50"
-                >
-                  <option value="">Unassigned</option>
-                  {projectEmployees.map((employee) => (
-                    <option key={getId(employee)} value={getId(employee)}>
-                      {getName(employee)}
-                    </option>
-                  ))}
-                </select>
-                {selectedProject && projectEmployees.length === 0 && (
-                  <span className="mt-1 block text-xs font-normal text-slate-400">
-                    This project has no eligible employees to assign.
-                  </span>
-                )}
-              </label>
+              {!employeeView && (
+                <label className="block text-sm font-medium text-slate-700">
+                  Assignee
+                  <select
+                    name="assignee"
+                    value={form.assignee}
+                    onChange={updateField}
+                    disabled={!projectEmployees.length}
+                    className="mt-1.5 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-normal outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/15 disabled:bg-slate-50"
+                  >
+                    <option value="">Unassigned</option>
+                    {projectEmployees.map((employee) => (
+                      <option key={getId(employee)} value={getId(employee)}>
+                        {getName(employee)}
+                      </option>
+                    ))}
+                  </select>
+                  {selectedProject && projectEmployees.length === 0 && (
+                    <span className="mt-1 block text-xs font-normal text-slate-400">
+                      This project has no eligible employees to assign.
+                    </span>
+                  )}
+                </label>
+              )}
 
               <label className="block text-sm font-medium text-slate-700">
                 Priority
@@ -178,19 +185,21 @@ export default function TaskFormModal({
                 </select>
               </label>
 
-              <label className="block text-sm font-medium text-slate-700">
-                Status
-                <select
-                  name="status"
-                  value={form.status}
-                  onChange={updateField}
-                  className="mt-1.5 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-normal outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/15"
-                >
-                  <option value="todo">To do</option>
-                  <option value="in_progress">In progress</option>
-                  <option value="done">Done</option>
-                </select>
-              </label>
+              {!employeeView && (
+                <label className="block text-sm font-medium text-slate-700">
+                  Status
+                  <select
+                    name="status"
+                    value={form.status}
+                    onChange={updateField}
+                    className="mt-1.5 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-normal outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/15"
+                  >
+                    <option value="todo">To do</option>
+                    <option value="in_progress">In progress</option>
+                    <option value="done">Done</option>
+                  </select>
+                </label>
+              )}
 
               <label className="block text-sm font-medium text-slate-700">
                 Due date
@@ -214,7 +223,9 @@ export default function TaskFormModal({
             )}
             {!projects.length && (
               <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
-                Create a project before adding a task.
+                {employeeView
+                  ? "You need to be assigned to a project before creating a task."
+                  : "Create a project before adding a task."}
               </p>
             )}
 

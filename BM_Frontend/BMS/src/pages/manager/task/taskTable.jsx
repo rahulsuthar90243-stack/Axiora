@@ -101,6 +101,7 @@ export default function TaskTable({
   onDeleteTask,
   onUpdateTaskStatus,
   updatingTaskIds = new Set(),
+  employeeView = false,
 }) {
   const [activeTab, setActiveTab] = useState("all");
   const [search, setSearch] = useState("");
@@ -220,6 +221,7 @@ export default function TaskTable({
     pageTaskIds.length > 0 && pageTaskIds.every((id) => selectedIds.has(id));
   const firstResult = filteredTasks.length ? (currentPage - 1) * PAGE_SIZE + 1 : 0;
   const lastResult = Math.min(currentPage * PAGE_SIZE, filteredTasks.length);
+  const columnCount = employeeView ? 5 : 7;
 
   useEffect(() => {
     if (!openActionId) return undefined;
@@ -306,10 +308,16 @@ export default function TaskTable({
   }
 
   return (
-    <section className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <section
+      className={`min-w-0 overflow-hidden border border-slate-200 bg-white shadow-sm ${
+        employeeView ? "rounded-2xl" : "rounded-xl"
+      }`}
+    >
       <div className="flex min-w-0 flex-col border-b border-slate-100">
         <div
-          className="flex min-w-0 gap-6 overflow-x-auto px-5 pt-4"
+          className={`flex min-w-0 overflow-x-auto ${
+            employeeView ? "gap-7 px-6 pt-5" : "gap-6 px-5 pt-4"
+          }`}
           role="tablist"
           aria-label="Filter tasks by status"
         >
@@ -320,7 +328,9 @@ export default function TaskTable({
               role="tab"
               aria-selected={activeTab === tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`cursor-pointer inline-flex shrink-0 items-center gap-2 border-b-2 pb-3 text-xs font-medium transition-colors ${
+              className={`cursor-pointer inline-flex shrink-0 items-center gap-2 border-b-2 font-medium transition-colors ${
+                employeeView ? "pb-4 text-sm" : "pb-3 text-xs"
+              } ${
                 activeTab === tab.id
                   ? "border-violet-600 text-violet-700"
                   : "border-transparent text-slate-500 hover:text-slate-800"
@@ -328,7 +338,9 @@ export default function TaskTable({
             >
               {tab.label}
               <span
-                className={`rounded px-1.5 py-0.5 text-[11px] ${
+                className={`rounded ${
+                  employeeView ? "px-2 py-1 text-xs" : "px-1.5 py-0.5 text-[11px]"
+                } ${
                   activeTab === tab.id
                     ? "bg-violet-50 text-violet-700"
                     : "bg-slate-100 text-slate-500"
@@ -340,11 +352,17 @@ export default function TaskTable({
           ))}
         </div>
 
-        <div className="grid gap-3 px-5 py-4 sm:grid-cols-2 lg:grid-cols-[minmax(240px,1fr)_repeat(3,minmax(120px,auto))_auto]">
+        <div
+          className={`grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(240px,1fr)_repeat(3,minmax(120px,auto))_auto] ${
+            employeeView ? "px-6 py-5" : "px-5 py-4"
+          }`}
+        >
           <label className="relative block min-w-0">
             <Search
               aria-hidden="true"
-              className="absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-slate-400"
+              className={`absolute top-1/2 -translate-y-1/2 text-slate-400 ${
+                employeeView ? "left-3 size-4" : "left-2.5 size-3.5"
+              }`}
             />
             <span className="sr-only">Search tasks</span>
             <input
@@ -352,7 +370,9 @@ export default function TaskTable({
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search tasks..."
-              className="h-10 w-full rounded-md border border-slate-200 bg-white pl-9 pr-3 text-xs text-slate-700 outline-none placeholder:text-slate-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
+              className={`w-full rounded-md border border-slate-200 bg-white pr-3 text-slate-700 outline-none placeholder:text-slate-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100 ${
+                employeeView ? "h-11 pl-10 text-sm" : "h-10 pl-9 text-xs"
+              }`}
             />
           </label>
 
@@ -361,7 +381,9 @@ export default function TaskTable({
             <select
               value={projectFilter}
               onChange={(event) => setProjectFilter(event.target.value)}
-              className="h-10 w-full appearance-none rounded-md border border-slate-200 bg-white pl-3 pr-8 text-xs text-slate-700 outline-none focus:border-violet-400"
+              className={`w-full appearance-none rounded-md border border-slate-200 bg-white pl-3 pr-8 text-slate-700 outline-none focus:border-violet-400 ${
+                employeeView ? "h-11 text-sm" : "h-10 text-xs"
+              }`}
             >
               <option value="all">All projects</option>
               {projects.map((project) => (
@@ -372,7 +394,9 @@ export default function TaskTable({
             </select>
             <ChevronDown
               aria-hidden="true"
-              className="pointer-events-none absolute right-2 top-1/2 size-3 -translate-y-1/2 text-slate-500"
+              className={`pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 ${
+                employeeView ? "size-4" : "size-3"
+              }`}
             />
           </label>
 
@@ -381,7 +405,9 @@ export default function TaskTable({
             <select
               value={assigneeFilter}
               onChange={(event) => setAssigneeFilter(event.target.value)}
-              className="h-10 w-full appearance-none rounded-md border border-slate-200 bg-white pl-3 pr-8 text-xs text-slate-700 outline-none focus:border-violet-400"
+              className={`w-full appearance-none rounded-md border border-slate-200 bg-white pl-3 pr-8 text-slate-700 outline-none focus:border-violet-400 ${
+                employeeView ? "h-11 text-sm" : "h-10 text-xs"
+              }`}
             >
               <option value="all">Assignee</option>
               {assignees.map((assignee) => (
@@ -392,7 +418,9 @@ export default function TaskTable({
             </select>
             <ChevronDown
               aria-hidden="true"
-              className="pointer-events-none absolute right-2 top-1/2 size-3 -translate-y-1/2 text-slate-500"
+              className={`pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 ${
+                employeeView ? "size-4" : "size-3"
+              }`}
             />
           </label>
 
@@ -401,7 +429,9 @@ export default function TaskTable({
             <select
               value={priorityFilter}
               onChange={(event) => setPriorityFilter(event.target.value)}
-              className="h-10 w-full appearance-none rounded-md border border-slate-200 bg-white pl-3 pr-8 text-xs text-slate-700 outline-none focus:border-violet-400"
+              className={`w-full appearance-none rounded-md border border-slate-200 bg-white pl-3 pr-8 text-slate-700 outline-none focus:border-violet-400 ${
+                employeeView ? "h-11 text-sm" : "h-10 text-xs"
+              }`}
             >
               <option value="all">Priority</option>
               <option value="urgent">Urgent</option>
@@ -412,7 +442,9 @@ export default function TaskTable({
             </select>
             <ChevronDown
               aria-hidden="true"
-              className="pointer-events-none absolute right-2 top-1/2 size-3 -translate-y-1/2 text-slate-500"
+              className={`pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 ${
+                employeeView ? "size-4" : "size-3"
+              }`}
             />
           </label>
 
@@ -420,18 +452,27 @@ export default function TaskTable({
             type="button"
             aria-pressed={overdueOnly}
             onClick={() => setOverdueOnly((current) => !current)}
-            className={`inline-flex h-10 items-center justify-center gap-2 rounded-md border px-3 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 ${
+            className={`inline-flex items-center justify-center gap-2 rounded-md border font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 ${
+              employeeView ? "h-11 px-4 text-sm" : "h-10 px-3 text-xs"
+            } ${
               overdueOnly
                 ? "border-violet-300 bg-violet-50 text-violet-700"
                 : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
             }`}
           >
-            <SlidersHorizontal aria-hidden="true" className="size-3" />
+            <SlidersHorizontal
+              aria-hidden="true"
+              className={employeeView ? "size-4" : "size-3"}
+            />
             Filters
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 px-5 pb-4 text-xs text-slate-500">
+        <div
+          className={`flex flex-wrap items-center justify-between gap-2 text-slate-500 ${
+            employeeView ? "px-6 pb-5 text-sm" : "px-5 pb-4 text-xs"
+          }`}
+        >
           <span>
             {filteredTasks.length} {filteredTasks.length === 1 ? "task" : "tasks"}
             {selectedIds.size > 0 && ` · ${selectedIds.size} selected`}
@@ -441,7 +482,9 @@ export default function TaskTable({
             <select
               value={sortBy}
               onChange={(event) => setSortBy(event.target.value)}
-              className="cursor-pointer bg-transparent text-xs font-medium text-slate-600 outline-none"
+              className={`cursor-pointer bg-transparent font-medium text-slate-600 outline-none ${
+                employeeView ? "text-sm" : "text-xs"
+              }`}
             >
               <option value="due-date">Due date</option>
               <option value="priority">Priority</option>
@@ -454,7 +497,9 @@ export default function TaskTable({
       {error && (
         <p
           role="alert"
-          className="border-b border-red-100 bg-red-50 px-5 py-3 text-sm text-red-700"
+          className={`border-b border-red-100 bg-red-50 text-sm text-red-700 ${
+            employeeView ? "px-6 py-4" : "px-5 py-3"
+          }`}
         >
           {error}
         </p>
@@ -463,39 +508,57 @@ export default function TaskTable({
       <div className="overflow-x-auto">
         <table className="w-full min-w-[900px] table-fixed border-collapse text-left">
           <colgroup>
-            <col className="w-10" />
+            {!employeeView && <col className="w-10" />}
             <col />
             <col className="w-[13%]" />
             <col className="w-[13%]" />
             <col className="w-[9%]" />
             <col className="w-[12%]" />
-            <col className="w-12" />
+            {!employeeView && <col className="w-12" />}
           </colgroup>
           <thead className="bg-slate-50">
-            <tr className="text-xs font-medium text-slate-500">
-              <th className="px-4 py-3">
-                <input
-                  type="checkbox"
-                  aria-label="Select tasks on this page"
-                  checked={allPageSelected}
-                  onChange={(event) => togglePageSelection(event.target.checked)}
-                  className="size-4 accent-violet-600"
-                />
-              </th>
-              <th className="px-3 py-3">Task name</th>
-              <th className="px-3 py-3">Assignee</th>
-              <th className="px-3 py-3">Status</th>
-              <th className="px-3 py-3">Priority</th>
-              <th className="px-3 py-3">Due date</th>
-              <th className="px-3 py-3 text-center" aria-label="Actions">
-                <MoreHorizontal aria-hidden="true" className="mx-auto size-4" />
-              </th>
+            <tr
+              className={`font-medium text-slate-500 ${
+                employeeView ? "text-sm" : "text-xs"
+              }`}
+            >
+              {!employeeView && (
+                <th className="px-4 py-3">
+                  <input
+                    type="checkbox"
+                    aria-label="Select tasks on this page"
+                    checked={allPageSelected}
+                    onChange={(event) =>
+                      togglePageSelection(event.target.checked)
+                    }
+                    className="size-4 accent-violet-600"
+                  />
+                </th>
+              )}
+              <th className={`px-3 ${employeeView ? "py-4" : "py-3"}`}>Task name</th>
+              <th className={`px-3 ${employeeView ? "py-4" : "py-3"}`}>Assignee</th>
+              <th className={`px-3 ${employeeView ? "py-4" : "py-3"}`}>Status</th>
+              <th className={`px-3 ${employeeView ? "py-4" : "py-3"}`}>Priority</th>
+              <th className={`px-3 ${employeeView ? "py-4" : "py-3"}`}>Due date</th>
+              {!employeeView && (
+                <th className="px-3 py-3 text-center" aria-label="Actions">
+                  <MoreHorizontal
+                    aria-hidden="true"
+                    className="mx-auto size-4"
+                  />
+                </th>
+              )}
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {loading ? (
               <tr>
-                <td colSpan={7} className="px-4 py-12 text-center text-sm text-slate-500">
+                <td
+                  colSpan={columnCount}
+                  className={`px-4 text-center text-slate-500 ${
+                    employeeView ? "py-16 text-base" : "py-12 text-sm"
+                  }`}
+                >
                   Loading tasks...
                 </td>
               </tr>
@@ -516,32 +579,42 @@ export default function TaskTable({
 
                 return (
                   <tr key={id} className="hover:bg-slate-50/70">
-                    <td className="px-4 py-4">
-                      <input
-                        type="checkbox"
-                        aria-label={`Select ${task.title || "task"}`}
-                        checked={selectedIds.has(id)}
-                        onChange={(event) =>
-                          toggleTaskSelection(id, event.target.checked)
-                        }
-                        className="size-4 accent-violet-600"
-                      />
-                    </td>
-                    <td className="min-w-0 px-3 py-4">
-                      <p className="truncate text-sm font-medium text-slate-900">
+                    {!employeeView && (
+                      <td className="px-4 py-4">
+                        <input
+                          type="checkbox"
+                          aria-label={`Select ${task.title || "task"}`}
+                          checked={selectedIds.has(id)}
+                          onChange={(event) =>
+                            toggleTaskSelection(id, event.target.checked)
+                          }
+                          className="size-4 accent-violet-600"
+                        />
+                      </td>
+                    )}
+                    <td className={`min-w-0 px-3 ${employeeView ? "py-5" : "py-4"}`}>
+                      <p
+                        className={`truncate font-medium text-slate-900 ${
+                          employeeView ? "text-base" : "text-sm"
+                        }`}
+                      >
                         {task.title || "Untitled task"}
                       </p>
-                      <p className="mt-1 truncate text-xs text-slate-500">
+                      <p
+                        className={`truncate text-slate-500 ${
+                          employeeView ? "mt-1.5 text-sm" : "mt-1 text-xs"
+                        }`}
+                      >
                         {getProjectName(task.project)}
                         {task.taskCode || task.code
                           ? ` · ${task.taskCode || task.code}`
                           : ""}
                       </p>
                     </td>
-                    <td className="truncate px-3 py-4 text-xs text-slate-700">
+                    <td className={`truncate px-3 ${employeeView ? "py-5 text-sm" : "py-4 text-xs"} text-slate-700`}>
                       {getPersonName(task.assignee)}
                     </td>
-                    <td className="px-3 py-4">
+                    <td className={`px-3 ${employeeView ? "py-5" : "py-4"}`}>
                       <div className="relative inline-flex max-w-full items-center">
                         <select
                           aria-label={`Update status for ${task.title || "task"}`}
@@ -554,7 +627,9 @@ export default function TaskTable({
                           onChange={(event) =>
                             onUpdateTaskStatus?.(id, event.target.value)
                           }
-                          className={`max-w-full cursor-pointer appearance-none rounded py-1 pl-2 pr-6 text-[11px] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 disabled:cursor-wait disabled:opacity-60 ${getStatusClassName(status)}`}
+                          className={`max-w-full cursor-pointer appearance-none rounded py-1 pl-2 pr-6 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 disabled:cursor-wait disabled:opacity-60 ${
+                            employeeView ? "text-xs" : "text-[11px]"
+                          } ${getStatusClassName(status)}`}
                         >
                           {!["todo", "in_progress", "done"].includes(status) &&
                             status !== "completed" && (
@@ -572,40 +647,52 @@ export default function TaskTable({
                         />
                       </div>
                     </td>
-                    <td className={`px-3 py-4 text-xs capitalize ${priorityClassName}`}>
+                    <td className={`px-3 capitalize ${employeeView ? "py-5 text-sm" : "py-4 text-xs"} ${priorityClassName}`}>
                       {priority}
                     </td>
-                    <td className="px-3 py-4">
+                    <td className={`px-3 ${employeeView ? "py-5" : "py-4"}`}>
                       <p
-                        className={`text-xs ${
+                        className={`${employeeView ? "text-sm" : "text-xs"} ${
                           dueDate.overdue ? "text-rose-600" : "text-slate-700"
                         }`}
                       >
                         {dueDate.label}
                       </p>
                       {dueDate.secondary && (
-                        <p className="mt-1 text-[10px] text-rose-500">
+                        <p className={`mt-1 text-rose-500 ${employeeView ? "text-xs" : "text-[10px]"}`}>
                           {dueDate.secondary}
                         </p>
                       )}
                     </td>
-                    <td className="px-3 py-4 text-center">
-                      <button
-                        type="button"
-                        aria-label={`Actions for ${task.title || "task"}`}
-                        aria-expanded={openActionId === id}
-                        onClick={(event) => toggleTaskActions(event, task, id)}
-                        className="rounded p-1 text-slate-500 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-violet-600"
-                      >
-                        <MoreHorizontal aria-hidden="true" className="size-4" />
-                      </button>
-                    </td>
+                    {!employeeView && (
+                      <td className="px-3 py-4 text-center">
+                        <button
+                          type="button"
+                          aria-label={`Actions for ${task.title || "task"}`}
+                          aria-expanded={openActionId === id}
+                          onClick={(event) =>
+                            toggleTaskActions(event, task, id)
+                          }
+                          className="rounded p-1 text-slate-500 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-violet-600"
+                        >
+                          <MoreHorizontal
+                            aria-hidden="true"
+                            className="size-4"
+                          />
+                        </button>
+                      </td>
+                    )}
                   </tr>
                 );
               })
             ) : (
               <tr>
-                <td colSpan={7} className="px-4 py-12 text-center text-sm text-slate-500">
+                <td
+                  colSpan={columnCount}
+                  className={`px-4 text-center text-slate-500 ${
+                    employeeView ? "py-16 text-base" : "py-12 text-sm"
+                  }`}
+                >
                   {tasks.length
                     ? "No tasks match these filters."
                     : "No tasks yet."}
@@ -616,8 +703,12 @@ export default function TaskTable({
         </table>
       </div>
 
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-5 py-4">
-        <p className="text-xs text-slate-500">
+      <footer
+        className={`flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 ${
+          employeeView ? "px-6 py-5" : "px-5 py-4"
+        }`}
+      >
+        <p className={employeeView ? "text-sm text-slate-500" : "text-xs text-slate-500"}>
           Showing {firstResult}–{lastResult} of {filteredTasks.length} tasks
         </p>
         <nav className="flex items-center gap-1" aria-label="Task table pagination">
@@ -625,7 +716,9 @@ export default function TaskTable({
             type="button"
             disabled={currentPage <= 1}
             onClick={() => setPage((current) => Math.max(1, current - 1))}
-            className="rounded-md border border-slate-200 px-3 py-2 text-xs text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+            className={`rounded-md border border-slate-200 px-3 py-2 text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 ${
+              employeeView ? "text-sm" : "text-xs"
+            }`}
           >
             Previous
           </button>
@@ -637,7 +730,9 @@ export default function TaskTable({
                 type="button"
                 aria-current={currentPage === pageNumber ? "page" : undefined}
                 onClick={() => setPage(pageNumber)}
-                className={`size-8 rounded text-xs ${
+                className={`rounded ${
+                  employeeView ? "size-9 text-sm" : "size-8 text-xs"
+                } ${
                   currentPage === pageNumber
                     ? "bg-violet-50 font-medium text-violet-700"
                     : "text-slate-500 hover:bg-slate-50"
@@ -650,7 +745,9 @@ export default function TaskTable({
             type="button"
             disabled={currentPage >= pageCount}
             onClick={() => setPage((current) => Math.min(pageCount, current + 1))}
-            className="rounded-md border border-slate-200 px-3 py-2 text-xs text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+            className={`rounded-md border border-slate-200 px-3 py-2 text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 ${
+              employeeView ? "text-sm" : "text-xs"
+            }`}
           >
             Next
           </button>

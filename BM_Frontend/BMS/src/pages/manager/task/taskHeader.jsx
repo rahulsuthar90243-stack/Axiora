@@ -60,67 +60,108 @@ export default function TaskHeader({
   stats = defaultStats,
   onExport,
   onCreateTask,
+  employeeView = false,
 }) {
   return (
-    <section aria-labelledby="task-page-title" className="space-y-5">
+    <section
+      aria-labelledby="task-page-title"
+      className={employeeView ? "space-y-6" : "space-y-5"}
+    >
       <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-            Team workspace
+          <p
+            className={`font-semibold uppercase tracking-wide text-slate-500 ${
+              employeeView ? "text-xs" : "text-[10px]"
+            }`}
+          >
+            {employeeView ? "Your workspace" : "Team workspace"}
           </p>
           <h1
             id="task-page-title"
-            className="mt-1 text-[26px] font-semibold leading-tight tracking-tight text-slate-900"
+            className={`mt-1 font-semibold leading-tight tracking-tight text-slate-900 ${
+              employeeView ? "text-3xl sm:text-4xl" : "text-[26px]"
+            }`}
           >
-            Tasks
+            {employeeView ? "My tasks" : "Tasks"}
           </h1>
-          <p className="mt-1.5 text-xs text-slate-500 sm:text-sm">
-            Plan the work, balance your team, and keep every deadline in sight.
+          <p
+            className={`text-slate-500 ${
+              employeeView
+                ? "mt-2 text-sm sm:text-base"
+                : "mt-1.5 text-xs sm:text-sm"
+            }`}
+          >
+            {employeeView
+              ? "Review assigned work or create a task for yourself."
+              : "Plan the work, balance your team, and keep every deadline in sight."}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
-          <button
-            type="button"
-            onClick={onExport}
-            className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
-          >
-            <FileText aria-hidden="true" className="size-4 text-slate-500" />
-            Export
-          </button>
+          {!employeeView && (
+            <button
+              type="button"
+              onClick={onExport}
+              className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
+            >
+              <FileText aria-hidden="true" className="size-4 text-slate-500" />
+              Export
+            </button>
+          )}
           <button
             type="button"
             onClick={onCreateTask}
             className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-3.5 text-xs font-medium text-white shadow-sm transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 cursor-pointer"
           >
             <Plus aria-hidden="true" className="size-4" />
-            Create task
+            {employeeView ? "Create your task" : "Create task"}
           </button>
         </div>
       </header>
 
-      <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div
+        className={`grid min-w-0 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 ${
+          employeeView ? "gap-4" : "gap-3"
+        }`}
+      >
         {taskCards.map((card) => {
           const Icon = card.icon;
           return (
-            <Card key={card.id} className="p-4 sm:p-4 lg:p-4">
+            <Card
+              key={card.id}
+              className={
+                employeeView
+                  ? "min-h-[118px] p-5 sm:p-6"
+                  : "p-4 sm:p-4 lg:p-4"
+              }
+            >
               <div className="flex items-center justify-between gap-2">
-                <p className="truncate text-[11px] font-medium text-slate-500">
+                <p
+                  className={`truncate font-medium text-slate-500 ${
+                    employeeView ? "text-sm" : "text-[11px]"
+                  }`}
+                >
                   {card.label}
                 </p>
                 <Icon
                   aria-hidden="true"
-                  className={`size-4 shrink-0 ${card.iconClassName}`}
+                  className={`${employeeView ? "size-5" : "size-4"} shrink-0 ${card.iconClassName}`}
                 />
               </div>
-              <div className="mt-3 flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
+              <div
+                className={`flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 ${
+                  employeeView ? "mt-4" : "mt-3"
+                }`}
+              >
                 <p
-                  className={`text-2xl font-semibold leading-none tracking-tight ${card.valueClassName}`}
+                  className={`${employeeView ? "text-3xl" : "text-2xl"} font-semibold leading-none tracking-tight ${card.valueClassName}`}
                 >
                   {stats[card.value]}
                 </p>
                 <p
-                  className={`truncate text-[10px] text-slate-500 ${card.captionClassName || ""}`}
+                  className={`truncate text-slate-500 ${
+                    employeeView ? "text-xs sm:text-sm" : "text-[10px]"
+                  } ${card.captionClassName || ""}`}
                 >
                   {card.caption(stats)}
                 </p>
