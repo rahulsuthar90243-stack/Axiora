@@ -95,9 +95,38 @@ export const createTask = async (req, res) => {
       });
     }
 
+    if (userRole === "employee" && !isProjectMember(project, userId)) {
+      return res.status(403).json({
+        success: false,
+        message: "You can only create tasks in projects assigned to you",
+      });
+    }
+
     let assigneeId;
     let assigneeName;
-    if (assignee) {
+    if (userRole === "employee") {
+      if (assignee && assignee.toString() !== userId.toString()) {
+        return res.status(403).json({
+          success: false,
+          message: "You can only create tasks assigned to yourself",
+        });
+      }
+
+      const employee = await userModel.findOne({
+        _id: userId,
+        companyId,
+        role: "employee",
+      });
+      if (!employee) {
+        return res.status(403).json({
+          success: false,
+          message: "Employee account required",
+        });
+      }
+
+      assigneeId = employee._id;
+      assigneeName = employee.username;
+    } else if (assignee) {
       if (!mongoose.Types.ObjectId.isValid(assignee)) {
         return res.status(400).json({
           success: false,
@@ -260,6 +289,16 @@ export const updateTaskStatus = async (req, res) => {
       return res.status(404).json({
         success: false,
         message: "Task not found",
+      });
+    }
+
+    if (
+      userRole === "employee" &&
+      task.assignee?.toString() !== userId.toString()
+    ) {
+      return res.status(403).json({
+        success: false,
+        message: "You can only update tasks assigned to you",
       });
     }
 
