@@ -43,7 +43,7 @@ export default function MyProjects({
 
   return (
     <section
-      className="w-full max-w-3xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+      className="flex h-full w-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
       style={{ fontFamily: "Inter, system-ui, -apple-system, sans-serif" }}
     >
       {/* Header */}
@@ -52,68 +52,78 @@ export default function MyProjects({
         <button
           type="button"
           onClick={onViewAll}
-          className="rounded text-xs font-medium text-blue-600 hover:text-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 cursor-pointer"
+          className="cursor-pointer rounded text-xs font-medium text-blue-600 hover:text-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
         >
           View all projects →
         </button>
       </header>
 
-      {/* Column labels */}
-      <div className={`${grid} bg-slate-50 px-6 py-2.5 text-[11px] font-medium text-slate-400`}>
-        <span>PROJECT</span>
-        <span>STATUS</span>
-        <span>PROGRESS</span>
-        <span>DUE DATE</span>
-        <span>TEAM</span>
+      <div className="flex-1 overflow-x-auto">
+        <div className="min-w-[540px]">
+          {/* Column labels */}
+          <div className={`${grid} bg-slate-50 px-6 py-2.5 text-[11px] font-medium text-slate-400`}>
+            <span>PROJECT</span>
+            <span>STATUS</span>
+            <span>PROGRESS</span>
+            <span>DUE DATE</span>
+            <span>TEAM</span>
+          </div>
+
+          {/* Rows */}
+          {projects.length === 0 ? (
+            <div className="px-6 py-10 text-center text-xs text-slate-400">
+              No active projects found
+            </div>
+          ) : (
+            <ul>
+              {projects.map((p) => {
+                const pct = Math.round((p.done / p.total) * 100);
+                const s = STATUS_STYLES[p.status] || STATUS_STYLES["On track"];
+                return (
+                  <li key={p.name} className={`${grid} border-b border-slate-100 px-6 py-4`}>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-slate-900">{p.name}</p>
+                      <p className="mt-1 text-[11px] text-slate-400">
+                        {p.done} of {p.total} tasks
+                      </p>
+                    </div>
+
+                    <div>
+                      <span className={`inline-block rounded px-2 py-1 text-[11px] font-medium ${s.badge}`}>
+                        {p.status}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                      <div
+                        className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100"
+                        role="progressbar"
+                        aria-valuenow={pct}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-label={`${p.name} progress`}
+                      >
+                        <div className={`h-full rounded-full ${s.bar}`} style={{ width: `${pct}%` }} />
+                      </div>
+                      <span className="w-8 text-right text-xs text-slate-500">{pct}%</span>
+                    </div>
+
+                    <span className="text-xs text-slate-600">{p.due}</span>
+
+                    <span className="flex items-center gap-1.5 text-xs text-slate-500">
+                      <TeamIcon />
+                      {p.team}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
       </div>
 
-      {/* Rows */}
-      <ul>
-        {projects.map((p) => {
-          const pct = Math.round((p.done / p.total) * 100);
-          const s = STATUS_STYLES[p.status] || STATUS_STYLES["On track"];
-          return (
-            <li key={p.name} className={`${grid} border-b border-slate-100 px-6 py-4`}>
-              <div className="min-w-0">
-                <p className="truncate text-sm font-medium text-slate-900">{p.name}</p>
-                <p className="mt-1 text-[11px] text-slate-400">
-                  {p.done} of {p.total} tasks
-                </p>
-              </div>
-
-              <div>
-                <span className={`inline-block rounded px-2 py-1 text-[11px] font-medium ${s.badge}`}>
-                  {p.status}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <div
-                  className="h-1 flex-1 overflow-hidden rounded-full bg-slate-100"
-                  role="progressbar"
-                  aria-valuenow={pct}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-label={`${p.name} progress`}
-                >
-                  <div className={`h-full rounded-full ${s.bar}`} style={{ width: `${pct}%` }} />
-                </div>
-                <span className="w-8 text-right text-xs text-slate-500">{pct}%</span>
-              </div>
-
-              <span className="text-xs text-slate-600">{p.due}</span>
-
-              <span className="flex items-center gap-1.5 text-xs text-slate-500">
-                <TeamIcon />
-                {p.team}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-
       {/* Footer */}
-      <footer className="flex items-center justify-between px-6 py-4 text-[11px] text-slate-400">
+      <footer className="mt-auto flex items-center justify-between border-t border-slate-100 px-6 py-4 text-[11px] text-slate-400">
         <span>
           Showing {projects.length} of {totalActive} active projects
         </span>

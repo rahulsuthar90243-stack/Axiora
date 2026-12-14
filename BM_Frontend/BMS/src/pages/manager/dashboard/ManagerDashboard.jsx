@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  CalendarDays,
   FolderKanban,
-  Plus,
   Ticket,
   TriangleAlert,
   UsersRound,
@@ -250,7 +248,7 @@ export default function ManagerDashboard() {
   ];
 
   return (
-    <PageWrapper className="pt-0!">
+    <PageWrapper className="p-0! bg-transparent!">
       {error && (
         <p
           role="alert"
@@ -259,28 +257,6 @@ export default function ManagerDashboard() {
           {error}
         </p>
       )}
-
-      {/* <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-xl font-semibold text-slate-900">Team overview</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Good morning&apos;s where your team stands.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            className="inline-flex h-9 items-center gap-2 rounded-md border border-slate-200 bg-white px-3 text-xs font-medium text-slate-600 shadow-sm hover:bg-slate-50"
-          >
-            <CalendarDays className="size-4 text-slate-400" aria-hidden="true" />
-            {new Intl.DateTimeFormat("en-US", {
-              month: "short",
-              day: "2-digit",
-              year: "numeric",
-            }).format(new Date())}
-          </button>
-        </div>
-      </header> */}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 xl:grid-cols-4">
         {statCards.map(({ id, ...stat }) => (
@@ -292,11 +268,11 @@ export default function ManagerDashboard() {
         ))}
       </div>
 
-      <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-5 lg:gap-6">
-        <div className="min-w-0 lg:col-span-3">
+      <div className="grid min-w-0 grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-5">
+        <div className="min-w-0 h-full lg:col-span-3">
           <TeamVelocity data={[]} activeLabel="No sprint history" />
         </div>
-        <div className="lg:col-span-2">
+        <div className="min-w-0 h-full lg:col-span-2">
           <TeamWorkload
             members={workloadMembers}
             totalMembers={stats?.teamMembers ?? 12}
@@ -305,15 +281,15 @@ export default function ManagerDashboard() {
         </div>
       </div>
 
-      <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-5 lg:gap-6">
-        <div className="lg:col-span-3">
+      <div className="grid min-w-0 grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-5">
+        <div className="min-w-0 h-full lg:col-span-3">
           <MyProjects
             projects={projectRows}
             totalActive={stats?.activeProjects ?? 8}
             onViewAll={() => navigate("/manager/projects")}
           />
         </div>
-        <div className="lg:col-span-2">
+        <div className="min-w-0 h-full lg:col-span-2">
           <DueSoon
             tasks={dueSoonTasks}
             onOpenBoard={() => navigate("/manager/tasks")}

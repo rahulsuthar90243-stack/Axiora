@@ -49,66 +49,74 @@ export default function DueSoon({
 }) {
   return (
     <section
-      className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-7 shadow-sm"
+      className="flex h-full w-full flex-col rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
       style={{ fontFamily: "Inter, system-ui, -apple-system, sans-serif" }}
     >
-      <header className="flex items-start justify-between">
+      <header className="flex items-start justify-between gap-4">
         <div>
-          <h2 className="text-xl font-semibold text-slate-900">{title}</h2>
-          <p className="mt-1.5 text-sm text-slate-500">{subtitle}</p>
+          <h2 className="text-base font-semibold text-slate-900">{title}</h2>
+          <p className="mt-1 text-xs text-slate-500">{subtitle}</p>
         </div>
-        <span className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-500">
+        <span className="shrink-0 rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-500">
           {tasks.length} upcoming
         </span>
       </header>
 
-      <ul className="mt-5">
-        {tasks.map((t, i) => (
-          <li
-            key={t.title}
-            className={`py-4 ${i < tasks.length - 1 ? "border-b border-slate-100" : ""}`}
-          >
-            <div className="flex items-center justify-between gap-3">
-              <p className="truncate text-sm font-medium text-slate-900">{t.title}</p>
-              <span
-                className={`shrink-0 rounded-md px-2.5 py-1 text-xs font-medium ${
-                  PRIORITY_STYLES[t.priority] || PRIORITY_STYLES.Low
-                }`}
-              >
-                {t.priority}
-              </span>
-            </div>
-
-            <div className="mt-3 flex items-center justify-between">
-              <div className="flex items-center gap-2">
+      {tasks.length === 0 ? (
+        <div className="flex flex-1 items-center justify-center py-10 text-xs text-slate-400">
+          No upcoming deadlines
+        </div>
+      ) : (
+        <ul className="mt-4 flex-1">
+          {tasks.map((t, i) => (
+            <li
+              key={t.title}
+              className={`py-3.5 ${i < tasks.length - 1 ? "border-b border-slate-100" : ""}`}
+            >
+              <div className="flex items-center justify-between gap-3">
+                <p className="truncate text-sm font-medium text-slate-900">{t.title}</p>
                 <span
-                  className={`flex h-6 w-6 items-center justify-center rounded-full text-[9px] font-semibold ${
-                    AVATAR_STYLES[t.color] || AVATAR_STYLES.blue
+                  className={`shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium ${
+                    PRIORITY_STYLES[t.priority] || PRIORITY_STYLES.Low
                   }`}
-                  aria-hidden="true"
                 >
-                  {t.initials}
+                  {t.priority}
                 </span>
-                <span className="text-sm text-slate-400">{t.assignee}</span>
               </div>
-              <span className="flex items-center gap-1.5 text-sm text-slate-500">
-                <span className="text-slate-400">
-                  <CalendarIcon />
-                </span>
-                {t.due}
-              </span>
-            </div>
-          </li>
-        ))}
-      </ul>
 
-      <button
-        type="button"
-        onClick={onOpenBoard}
-        className="mt-3 rounded text-sm font-medium text-blue-600 hover:text-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 cursor-pointer"
-      >
-        {linkLabel} →
-      </button>
+              <div className="mt-2.5 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`flex h-6 w-6 items-center justify-center rounded-full text-[9px] font-semibold ${
+                      AVATAR_STYLES[t.color] || AVATAR_STYLES.blue
+                    }`}
+                    aria-hidden="true"
+                  >
+                    {t.initials}
+                  </span>
+                  <span className="text-xs text-slate-400">{t.assignee}</span>
+                </div>
+                <span className="flex items-center gap-1.5 text-xs text-slate-500">
+                  <span className="text-slate-400">
+                    <CalendarIcon />
+                  </span>
+                  {t.due}
+                </span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <div className="mt-auto border-t border-slate-100 pt-4">
+        <button
+          type="button"
+          onClick={onOpenBoard}
+          className="cursor-pointer rounded text-xs font-medium text-blue-600 hover:text-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+        >
+          {linkLabel} →
+        </button>
+      </div>
     </section>
   );
 }
