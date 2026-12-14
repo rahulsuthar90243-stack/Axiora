@@ -26,9 +26,9 @@ function TeamAction({ icon: Icon, title, description, onClick }) {
 
 export default function TeamActions({ onAssignTasks, onMessageTeam }) {
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-      <h2 className="text-sm font-semibold text-slate-800">Team actions</h2>
-      <div className="mt-3 space-y-2">
+    <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <h2 className="text-base font-semibold text-slate-900">Team actions</h2>
+      <div className="mt-3.5 space-y-2.5">
         <TeamAction
           icon={ClipboardCheck}
           title="Assign tasks"

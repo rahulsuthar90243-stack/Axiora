@@ -15,21 +15,21 @@ export default function WorkloadSnapshot({ members, openTasks }) {
   );
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+    <section className="flex flex-1 flex-col rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
       <header>
-        <h2 className="text-sm font-semibold text-slate-800">Workload snapshot</h2>
+        <h2 className="text-base font-semibold text-slate-900">Workload snapshot</h2>
         <p className="mt-1 text-xs text-slate-500">
           Open tasks · members on this page
         </p>
       </header>
 
       {busiestMembers.length ? (
-        <ul className="mt-5 space-y-5">
+        <ul className="mt-5 flex-1 space-y-4">
           {busiestMembers.map((member) => (
             <li key={member.id}>
-              <div className="mb-2 flex items-center justify-between gap-3">
-                <span className="truncate text-xs text-slate-600">{member.name}</span>
-                <span className="shrink-0 text-xs font-medium text-slate-700">
+              <div className="mb-1.5 flex items-center justify-between gap-3">
+                <span className="truncate text-xs font-medium text-slate-700">{member.name}</span>
+                <span className="shrink-0 text-xs font-semibold text-slate-800">
                   {member.openTasks}
                 </span>
               </div>
@@ -50,12 +50,12 @@ export default function WorkloadSnapshot({ members, openTasks }) {
           ))}
         </ul>
       ) : (
-        <p className="mt-5 rounded-lg bg-slate-50 px-3 py-4 text-xs text-slate-500">
+        <div className="mt-5 flex flex-1 items-center justify-center rounded-lg bg-slate-50 px-3 py-6 text-xs text-slate-500">
           Workload will appear when team tasks are assigned.
-        </p>
+        </div>
       )}
 
-      <p className="mt-4 border-t border-slate-100 pt-3 text-[10px] text-slate-400">
+      <p className="mt-5 border-t border-slate-100 pt-3 text-[11px] text-slate-400">
         {visibleTasks} of {openTasks} open tasks · {busiestMembers.length} of{" "}
         {members.length} members
       </p>

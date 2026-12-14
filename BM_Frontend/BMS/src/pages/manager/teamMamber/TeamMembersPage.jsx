@@ -169,7 +169,7 @@ export default function TeamMembersPage() {
   }
 
   return (
-    <PageWrapper className="!gap-4">
+    <PageWrapper className="p-0! bg-transparent! gap-5!">
       <TeamMembersHeader
         memberCount={members.length}
         openTasks={openTasks}
@@ -186,20 +186,20 @@ export default function TeamMembersPage() {
         </p>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-1">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="inline-flex w-fit items-center gap-1 rounded-lg border border-slate-200 bg-white p-1 shadow-xs">
           <button
             type="button"
             onClick={() => setActiveTab("members")}
             aria-current={activeTab === "members" ? "page" : undefined}
-            className={`rounded-md px-3 py-2 text-xs font-medium ${
+            className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
               activeTab === "members"
                 ? "bg-blue-50 text-blue-700"
-                : "text-slate-500 hover:bg-white"
+                : "text-slate-500 hover:bg-slate-50 hover:text-slate-700"
             }`}
           >
             Members
-            <span className="ml-2 rounded bg-blue-100 px-1.5 py-0.5 text-[10px]">
+            <span className="ml-2 rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-semibold text-blue-700">
               {loading ? "—" : members.length}
             </span>
           </button>
@@ -207,10 +207,10 @@ export default function TeamMembersPage() {
             type="button"
             onClick={() => setActiveTab("invitations")}
             aria-current={activeTab === "invitations" ? "page" : undefined}
-            className={`rounded-md px-3 py-2 text-xs font-medium ${
+            className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
               activeTab === "invitations"
                 ? "bg-blue-50 text-blue-700"
-                : "text-slate-500 hover:bg-white"
+                : "text-slate-500 hover:bg-slate-50 hover:text-slate-700"
             }`}
           >
             Invitations
@@ -233,17 +233,17 @@ export default function TeamMembersPage() {
       </div>
 
       {activeTab === "invitations" ? (
-        <section className="rounded-xl border border-slate-200 bg-white px-5 py-12 text-center shadow-sm">
-          <h2 className="text-sm font-semibold text-slate-800">Invitations</h2>
-          <p className="mt-2 text-xs text-slate-500">
+        <section className="rounded-xl border border-slate-200 bg-white px-6 py-12 text-center shadow-sm">
+          <h2 className="text-base font-semibold text-slate-900">Invitations</h2>
+          <p className="mt-1.5 text-xs text-slate-500">
             Pending team invitations will appear here.
           </p>
         </section>
       ) : (
-        <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1.65fr)_minmax(260px,0.75fr)]">
-          <div className="min-w-0">
+        <div className="grid min-w-0 grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-5">
+          <div className="min-w-0 flex flex-col lg:col-span-3">
             {loading ? (
-              <div className="rounded-xl border border-slate-200 bg-white px-5 py-12 text-center text-sm text-slate-500">
+              <div className="flex flex-1 items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-12 text-center text-sm text-slate-500 shadow-sm">
                 Loading team members...
               </div>
             ) : (
@@ -255,7 +255,7 @@ export default function TeamMembersPage() {
                 onViewTasks={() => navigate("/manager/tasks")}
               />
             )}
-            <p className="mt-3 flex items-center gap-2 px-1 text-[10px] text-slate-400">
+            <p className="mt-2.5 flex items-center gap-2 px-1 text-[11px] text-slate-400">
               <span className="size-1.5 rounded-full bg-blue-400" aria-hidden="true" />
               {selectedIds.size
                 ? `${selectedIds.size} member${selectedIds.size === 1 ? "" : "s"} selected`
@@ -263,7 +263,7 @@ export default function TeamMembersPage() {
             </p>
           </div>
 
-          <aside className="space-y-4">
+          <aside className="flex flex-col gap-4 sm:gap-6 lg:col-span-2">
             <WorkloadSnapshot members={members} openTasks={openTasks} />
             <TeamActions
               onAssignTasks={() => navigate("/manager/tasks")}
