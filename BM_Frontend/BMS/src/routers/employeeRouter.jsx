@@ -9,7 +9,12 @@ import DashboardLayout from '../layouts/DashboardLayout';
 import { useAuth } from '../context/AuthContext';
 import { ROLES } from '../config/navigationConfig';
 import TicketManagementPage from '../pages/admin/ticketPage/tickets.jsx';
+import ProjectPage from '../pages/admin/projectsPage/project.jsx';
 import MessagesPage from '../pages/MessagesPage/messagePage.jsx';
+import EmployeeDashboard from '../pages/employees/dashboard/employeePage.jsx';
+import MyTaskPage from '../pages/employees/myTask/task.jsx';
+import EmployeeCalendarPage from '../pages/employees/calender/CalendarPage.jsx';
+import SettingsPage from '../pages/admin/settingPage/setting.tsx';
 
 const Placeholder = ({ name }) => (
   <div className="rounded-xl bg-white p-6 shadow-sm text-slate-700">{name} page under construction.</div>
@@ -52,15 +57,15 @@ export default createRoutesFromElements(
       }
     >
       <Route id="employee-home" index element={<Navigate to="dashboard" replace />} />
-      <Route id="employee-dashboard" path="dashboard" element={<Placeholder name="Employee Dashboard" />} />
-      <Route id="employee-tasks" path="tasks" element={<Placeholder name="My Tasks" />} />
-      <Route id="employee-projects" path="projects" element={<Placeholder name="My Projects" />} />
+      <Route id="employee-dashboard" path="dashboard" element={<EmployeeDashboard />} />
+      <Route id="employee-tasks" path="tasks" element={<MyTaskPage />} />
+      <Route id="employee-projects" path="projects" element={<ProjectPage employeeView />} />
       <Route id="employee-tickets" path="tickets" element={<TicketManagementPage />} />
-      <Route id="employee-time-tracking" path="time-tracking" element={<Placeholder name="Time Tracking" />} />
+      {/* <Route id="employee-time-tracking" path="time-tracking" element={<Placeholder name="Time Tracking" />} /> */}
       <Route id="employee-schedule" path="schedule" element={<Placeholder name="Schedule" />} />
-      <Route id="employee-calendar" path="calendar" element={<Placeholder name="Calendar" />} />
+      <Route id="employee-calendar" path="calendar" element={<EmployeeCalendarPage />} />
       <Route id="employee-messages" path="messages" element={<MessagesPage />} />
-      <Route id="employee-settings" path="settings" element={<Placeholder name="Settings" />} />
+      <Route id="employee-settings" path="settings" element={<SettingsPage />} />
       <Route id="employee-profile" path="profile" element={<Placeholder name="Profile" />} />
     </Route>
   </Route>
