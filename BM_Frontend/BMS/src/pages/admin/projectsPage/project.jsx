@@ -397,9 +397,9 @@ function ProjectFormModal({
   );
 }
 
-export default function ProjectPage() {
+export default function ProjectPage({ employeeView = false }) {
   const { user } = useAuth();
-  const isManager = user?.role === "manager";
+  const isManager = !employeeView && user?.role === "manager";
   const [projects, setProjects] = useState([]);
   const [tickets, setTickets] = useState([]);
   const [managers, setManagers] = useState([]);
@@ -445,7 +445,11 @@ export default function ProjectPage() {
       const [projectsResult, peopleResult, ticketsResult] =
         await Promise.allSettled([
           getProjects(),
-          isManager ? getCompanyEmployees() : getAllUser(),
+          employeeView
+            ? Promise.resolve([])
+            : isManager
+              ? getCompanyEmployees()
+              : getAllUser(),
           isManager ? getTickets() : Promise.resolve([]),
         ]);
 
@@ -526,7 +530,7 @@ export default function ProjectPage() {
     return () => {
       active = false;
     };
-  }, [isManager, user]);
+  }, [employeeView, isManager, user]);
 
   const filteredProjects = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -723,10 +727,12 @@ export default function ProjectPage() {
       <div className="mb-6 flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
         <div>
           <h1 className="text-3xl font-semibold tracking-tight text-slate-800">
-            Projects
+          {employeeView ? "My Projects" : "Projects"}
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            {isManager
+          {employeeView
+            ? "View projects assigned to you and track their progress."
+            : isManager
               ? "Manage the projects assigned to you and track their progress."
               : "Manage company projects and track progress across all clients."}
           </p>
@@ -762,7 +768,7 @@ export default function ProjectPage() {
             </button>
           </div>
 
-          <button
+          {!employeeView && <button
             type="button"
             onClick={() => {
               setCreateError("");
@@ -776,7 +782,7 @@ export default function ProjectPage() {
           >
             <Plus className="h-4 w-4" strokeWidth={2} />
             Create Project
-          </button>
+          </button>}
         </div>
       </div>
 
@@ -803,7 +809,9 @@ export default function ProjectPage() {
             >
               <div className="flex items-center justify-between gap-2">
                 <p className="truncate text-xs font-medium text-slate-500">
-                  {label}
+                  {employeeView && label === "Total Projects"
+                    ? "Assigned Projects"
+                    : label}
                 </p>
                 <Icon
                   aria-hidden="true"
@@ -855,7 +863,7 @@ export default function ProjectPage() {
               ))}
             </select>
 
-            {!isManager && (
+            {!isManager && !employeeView && (
               <select
                 value={managerFilter}
                 onChange={(event) => setManagerFilter(event.target.value)}
@@ -1044,12 +1052,12 @@ export default function ProjectPage() {
                 </dd>
               </div>
             </dl>
-            {deleteError && (
+            {!employeeView && deleteError && (
               <p className="mt-4 text-sm text-red-600" role="alert">
                 {deleteError}
               </p>
             )}
-            <div className="mt-6 flex justify-between gap-3">
+            {!employeeView && <div className="mt-6 flex justify-between gap-3">
               <button
                 type="button"
                 onClick={handleDeleteProject}
@@ -1082,7 +1090,18 @@ export default function ProjectPage() {
                 <Pencil className="h-4 w-4" />
                 Update Project
               </button>
-            </div>
+            </div>}
+            {employeeView && (
+              <div className="mt-6 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setSelectedProject(null)}
+                  className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-violet-700"
+                >
+                  Close
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}
