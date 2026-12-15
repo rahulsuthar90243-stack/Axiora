@@ -1,7 +1,7 @@
 import { useState } from "react";
 import RevenueExpenseChart from "../../../components/admin/RevenueExpenseChart.jsx";
 import ExpenseCategory from "./expenseCategory.jsx";
-import FinanceStatus from "./financeStatus.jsx";
+import FinanceStatus from "./FinanceStatus.jsx";
 import QuickActions from "./quickAction.jsx";
 import RevenueCategory from "./revenueCategory.jsx";
 import RecentTransaction from "./resentTransaction.jsx";
