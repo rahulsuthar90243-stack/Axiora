@@ -55,7 +55,7 @@ export const requestAccess = async (req, res) => {
       email: normalizedEmail,
       password: hashedPassword,
       companyId: existingCompany._id,
-      role: "customer",
+      role: "employee",
       accessStatus: "pending",
       isOnline: false,
       lastSeen: new Date(),

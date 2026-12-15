@@ -13,7 +13,7 @@ const router = express.Router();
 router.post(
   "/task/:projectId",
   authMiddleware,
-  roleMiddleware("admin", "manager"),
+  roleMiddleware("admin", "manager", "employee"),
   createTask,
 );
 

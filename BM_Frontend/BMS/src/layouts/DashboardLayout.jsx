@@ -10,6 +10,8 @@ export default function DashboardLayout({
 }) {
 	const { pathname } = useLocation();
 	const isMessagesPage = pathname.endsWith('/messages');
+	const isCopilotPage = pathname.endsWith('/ai-copilot');
+	const isFullHeightPage = isMessagesPage || isCopilotPage;
 	const breadcrumb = pathname.startsWith('/admin/finance')
 		? 'Finance'
 		: isMessagesPage
@@ -29,10 +31,10 @@ export default function DashboardLayout({
 					breadcrumb={breadcrumb}
 				/>
 				<main
-					className={`min-h-0 flex-1 ${isMessagesPage ? 'overflow-hidden' : 'overflow-y-auto'}`}
+					className={`min-h-0 flex-1 ${isFullHeightPage ? 'overflow-hidden' : 'overflow-y-auto'}`}
 					aria-label="Page content"
 				>
-					<div className={`mx-auto w-full max-w-[1600px] ${isMessagesPage ? 'h-full' : 'p-4 sm:p-6'}`}>
+					<div className={`mx-auto w-full max-w-[1600px] ${isMessagesPage ? 'h-full' : isCopilotPage ? 'h-full p-4 sm:p-6' : 'p-4 sm:p-6'}`}>
 						<Outlet />
 					</div>
 				</main>

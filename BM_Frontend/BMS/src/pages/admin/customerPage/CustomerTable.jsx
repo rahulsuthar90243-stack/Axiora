@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Eye, Pencil } from "lucide-react";
+import { ChevronLeft, ChevronRight, Eye, Pencil,  } from "lucide-react";
 
 const STATUS_STYLES = {
   active: "border-emerald-200 bg-emerald-50 text-emerald-700",
