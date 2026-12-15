@@ -21,14 +21,15 @@ The repository contains:
 - Role-based navigation for admin, manager, employee, and customer users.
 - Company-scoped user, project, task, ticket, and finance management.
 - Kanban-style ticket workflows with priority, assignee, due date, and status updates.
-- Manager task assignment, employee task status updates, and task reports.
+- Manager dashboard, team directory with workload snapshots, task assignment, employee task status updates, and delivery reports.
+- Read-only employee project overview and interactive employee calendar & schedule workspace (`/employee/calendar`).
 - Direct messaging with unread counts and read receipts.
 - Realtime Socket.IO updates for messages and notifications.
 - Notification dropdown with unread badges and activity timestamps.
 - Admin activity logs and dashboard analytics.
 - Revenue, expense, invoice, and payment management.
 - Settings and account profile management.
-- AI assistant interface in the admin dashboard.
+- AXIORA Copilot workspace in the admin portal (`/admin/ai-copilot`) with conversation history, module scope toggles, and structured action cards.
 - Embedded OpenAPI documentation portal.
 
 ## Technology Stack
@@ -157,6 +158,7 @@ The current frontend service modules primarily use `http://localhost:4000/api`. 
 | Route | Purpose |
 | --- | --- |
 | `/admin/dashboard` | Admin dashboard |
+| `/admin/ai-copilot` | AXIORA Copilot workspace |
 | `/admin/users` | User management |
 | `/admin/projects` | Project management |
 | `/admin/customers` | Customer management |
@@ -189,10 +191,10 @@ The current frontend service modules primarily use `http://localhost:4000/api`. 
 | --- | --- |
 | `/employee/dashboard` | Employee dashboard |
 | `/employee/tasks` | Assigned task management |
-| `/employee/projects` | Project overview |
+| `/employee/projects` | Read-only project overview |
 | `/employee/tickets` | Ticket management |
 | `/employee/time-tracking` | Time tracking page |
-| `/employee/calendar` | Calendar page |
+| `/employee/calendar` | Schedule and calendar workspace |
 | `/employee/messages` | Direct messaging |
 | `/employee/settings` | Settings |
 | `/employee/profile` | Profile |
@@ -326,7 +328,7 @@ Security recommendations:
 
 ## Testing
 
-The repository includes `testing.md` with test scenarios for authentication, registration, role authorization, user management, projects, tickets, tasks, security, responsive UI, messaging, and end-to-end smoke tests.
+The repository includes `testing.md` with test scenarios for authentication, registration, role authorization, user management, projects, tickets, tasks, security, responsive UI, messaging, and end-to-end smoke tests, along with Playwright configuration in `BM_Frontend/BMS/playwright.config.js` and tests in `BM_Frontend/BMS/tests/`.
 
 Before manual testing:
 
