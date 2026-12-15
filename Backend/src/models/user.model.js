@@ -28,7 +28,7 @@ const userSchema = new Schema(
     role: {
       type: String,
       enum: ["admin", "manager", "employee", "customer"],
-      default: "customer",
+      default: "employee",
     },
     isOnline: {
       type: Boolean,
