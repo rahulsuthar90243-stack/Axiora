@@ -1,6 +1,6 @@
 import { getAllUser, getProjects } from "./adminService";
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:4000/api";
+const API_BASE_URL = import.meta.env.REACT_APP_API_BASE_URL || "";
 
 function getId(value) {
   if (!value) return "";
