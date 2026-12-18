@@ -1,8 +1,8 @@
+import "dotenv/config";
 import app from "./src/app.js";
 import http from "http";
 import { Server } from "socket.io";
 import { initSocket } from "./src/socket/socket.js";
-import "dotenv/config";
 import connectDB from "./src/Database/db.js";
 
 

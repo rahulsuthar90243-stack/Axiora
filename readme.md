@@ -101,7 +101,7 @@ MONGODB_URL=mongodb://127.0.0.1:27017
 DB_NAME=business_management
 JWT_SECRET=replace_with_a_long_random_secret
 NODE_ENV=development
-FRONTEND_URL=http://localhost:5173
+CLIENT_URL=http://localhost:5173
 ```
 
 `MONGODB_URL` and `JWT_SECRET` are required. `DB_NAME` selects the MongoDB database name.
@@ -135,11 +135,17 @@ The frontend is available at `http://localhost:5173` by default.
 Create `BM_Frontend/BMS/.env` to configure the backend API URL:
 
 ```env
-REACT_APP_API_BASE_URL=http://localhost:4000/api
+VITE_API_URL=http://localhost:4000
 VITE_SOCKET_URL=http://localhost:4000
 ```
 
-The frontend API services read `REACT_APP_API_BASE_URL`; set it to the backend API base URL (including `/api`). Vite exposes this variable to the browser at build time.
+The frontend reads `VITE_API_URL` (or `VITE_API_BASE_URL`) and adds `/api` automatically; either variable can include `/api` already. The legacy `REACT_APP_API_BASE_URL` variable is also supported.
+
+### Production deployment
+
+- In Vercel, set `VITE_API_URL` to the public Render backend origin, for example `https://your-service.onrender.com` (do not use `localhost`). Redeploy the frontend after changing its environment variables.
+- In Render, set `CLIENT_URL` to the exact public Vercel origin, for example `https://your-project.vercel.app` (no trailing slash). This origin is used for both API and Socket.IO CORS.
+- Make sure the Render service has `MONGODB_URL` and `JWT_SECRET` configured as well.
 
 ## Frontend Routes
 
