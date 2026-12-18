@@ -1,7 +1,7 @@
 // src/services/adminService.js
 
 
-const API_BASE_URL = import.meta.env.REACT_APP_API_BASE_URL || "";
+import { API_BASE_URL } from "../config/api.js";
 
 // Common fetch helper function jo cookies (credentials) aur errors handle karega
 async function apiRequest(endpoint, options = {}) {

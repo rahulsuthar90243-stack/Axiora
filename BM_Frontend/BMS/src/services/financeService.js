@@ -1,6 +1,6 @@
 // src/services/financeService.js
 
-const API_BASE_URL = import.meta.env.REACT_APP_API_BASE_URL || "";
+import { API_BASE_URL } from "../config/api.js";
 
 async function apiRequest(endpoint, options = {}) {
   try {
