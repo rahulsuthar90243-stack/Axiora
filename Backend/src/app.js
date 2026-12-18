@@ -25,9 +25,20 @@ const app = express();
 app.use(express.json());
 app.use(cookieParser());
 
+const allowedOrigins = new Set(
+    (process.env.CLIENT_URL || "")
+        .split(",")
+        .map((origin) => origin.trim().replace(/\/+$/, ""))
+        .filter(Boolean),
+);
+
 app.use(cors({
     origin: (origin, callback) => {
-        if (!origin || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+        if (
+            !origin ||
+            /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin) ||
+            allowedOrigins.has(origin)
+        ) {
             callback(null, true);
         } else {
             callback(new Error("Not allowed by CORS"));

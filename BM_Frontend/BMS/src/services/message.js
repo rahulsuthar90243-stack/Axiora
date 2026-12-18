@@ -1,6 +1,5 @@
 import { getAllUser, getProjects } from "./adminService";
-
-const API_BASE_URL = import.meta.env.REACT_APP_API_BASE_URL || "";
+import { API_BASE_URL } from "../config/api.js";
 
 function getId(value) {
   if (!value) return "";

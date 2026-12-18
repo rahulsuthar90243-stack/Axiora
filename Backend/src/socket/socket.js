@@ -8,11 +8,16 @@ import { logNotification } from "../Utils/logNotification.js";
 let io; //Keep this outside so that other files can also use it.
 
 export const initSocket = (httpServer) => {
+  const allowedOrigins = (process.env.CLIENT_URL || "")
+    .split(",")
+    .map((origin) => origin.trim().replace(/\/+$/, ""))
+    .filter(Boolean);
+
   // ---------- PART 1: Socket server----------
   io = new Server(httpServer, {
     cors: {
-      origin: process.env.CLIENT_URL
-        ? [process.env.CLIENT_URL]
+      origin: allowedOrigins.length
+        ? allowedOrigins
         : ["http://localhost:5173"],
       credentials: true,
     },

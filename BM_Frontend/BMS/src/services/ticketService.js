@@ -1,4 +1,4 @@
-const API_BASE_URL = import.meta.env.REACT_APP_API_BASE_URL || "";
+import { API_BASE_URL } from "../config/api.js";
 
 async function ticketRequest(endpoint, options = {}) {
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {

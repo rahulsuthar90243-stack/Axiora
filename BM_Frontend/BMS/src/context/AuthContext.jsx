@@ -7,8 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
-
-const API_URL = "http://localhost:4000";
+import { API_BASE_URL } from "../config/api.js";
 
 /**
  * @typedef {object} AuthContextValue
@@ -27,7 +26,7 @@ const AuthContext = createContext(
 );
 
 async function request(path, options = {}) {
-  const response = await fetch(`${API_URL}${path}`, {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
     credentials: "include",
     ...options,
     headers: {
@@ -76,7 +75,7 @@ export function AuthProvider({ children }) {
 
     async function loadProfile() {
       try {
-        const data = await request("/api/profile", { signal: controller.signal });
+        const data = await request("/profile", { signal: controller.signal });
         if (authVersion.current !== requestVersion) return;
         setUser(normalizeUser(data));
       } catch (error) {
@@ -101,7 +100,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   const login = useCallback(async ({ email, password }, options = {}) => {
-    const data = await request("/api/login", {
+    const data = await request("/login", {
       method: "POST",
       body: JSON.stringify({ email: email.trim(), password }),
       signal: options.signal,
@@ -115,7 +114,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   const registerCompany = useCallback(async (companyDetails) => {
-    const data = await request("/api/company", {
+    const data = await request("/company", {
       method: "POST",
       body: JSON.stringify(companyDetails),
     });
@@ -128,14 +127,14 @@ export function AuthProvider({ children }) {
   }, []);
 
   const register = useCallback(async ({ username, email, workspaceCode ,password }) => {
-    return request("/api/register", {
+    return request("/register", {
       method: "POST",
       body: JSON.stringify({ username, email: email.trim(), workspaceCode, password }),
     });
   }, []);
 
   const logout = useCallback(async () => {
-    await request("/api/logout", { method: "POST" });
+    await request("/logout", { method: "POST" });
     authVersion.current += 1;
     setUser(null);
     setLoading(false);
