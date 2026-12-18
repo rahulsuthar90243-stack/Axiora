@@ -132,14 +132,14 @@ npm run dev
 
 The frontend is available at `http://localhost:5173` by default.
 
-Create `BM_Frontend/BMS/.env` if custom backend URLs are needed:
+Create `BM_Frontend/BMS/.env` to configure the backend API URL:
 
 ```env
-VITE_API_URL=http://localhost:4000/api
+REACT_APP_API_BASE_URL=http://localhost:4000/api
 VITE_SOCKET_URL=http://localhost:4000
 ```
 
-The current frontend service modules primarily use `http://localhost:4000/api`. Update them together with environment and deployment configuration when changing hosts.
+The frontend API services read `REACT_APP_API_BASE_URL`; set it to the backend API base URL (including `/api`). Vite exposes this variable to the browser at build time.
 
 ## Frontend Routes
 
