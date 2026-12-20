@@ -12,6 +12,7 @@ import taskRouter from "./routers/task.router.js"
 import expenseRouter from "./routers/deashboard.router/expenseRoutes.js"
 import revenueRouter from "./routers/deashboard.router/revenues.router.js"
 import MessageRouter from "./routers/socket.router.js"
+import copilotRoute from "./routers/copilot.router.js"
 
 
 // import fs from "fs"
@@ -73,6 +74,7 @@ app.use("/api", projectRouter);
 
 app.use("/api", ticketRouter);
 app.use("/api", taskRouter);
+app.use("/api", copilotRoute);
 
 
 export default app;
