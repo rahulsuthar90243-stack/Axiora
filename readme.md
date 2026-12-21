@@ -10,6 +10,7 @@ The repository contains:
 - role-based access control;
 - Socket.IO realtime messaging and notifications;
 - OpenAPI 3 API documentation.
+- MCP server integration for authenticated AXIORA Copilot.
 
 ![Axiora business operations platform preview](./BM_Frontend/BMS/src/assets/AXIORAPlatform.png)
 
@@ -30,6 +31,7 @@ The repository contains:
 - Revenue, expense, invoice, and payment management.
 - Settings and account profile management.
 - AXIORA Copilot workspace in the admin portal (`/admin/ai-copilot`) with conversation history, module scope toggles, and structured action cards.
+- MCP tools for server health checks and authenticated BMP project retrieval.
 - Embedded OpenAPI documentation portal.
 
 ## Technology Stack
@@ -43,6 +45,7 @@ The repository contains:
 | Database | MongoDB, Mongoose |
 | Authentication | JWT, bcrypt, HTTP-only cookies |
 | API documentation | OpenAPI 3 JSON |
+| MCP and AI integration | Model Context Protocol SDK, Zod |
 
 ## Project Structure
 
@@ -72,6 +75,15 @@ Backend/
     routers/
     socket/
     Utils/
+  package.json
+
+Copilot_Server/
+  src/
+    index.ts
+    mcp/
+      server.ts
+      tools/
+    services/
   package.json
 
 testing.md
@@ -146,6 +158,40 @@ The frontend reads `VITE_API_URL` (or `VITE_API_BASE_URL`) and adds `/api` autom
 - In Vercel, set `VITE_API_URL` to the public Render backend origin, for example `https://your-service.onrender.com` (do not use `localhost`). Redeploy the frontend after changing its environment variables.
 - In Render, set `CLIENT_URL` to the exact public Vercel origin, for example `https://your-project.vercel.app` (no trailing slash). This origin is used for both API and Socket.IO CORS.
 - Make sure the Render service has `MONGODB_URL` and `JWT_SECRET` configured as well.
+
+### 3. Configure and start the Copilot MCP server
+
+Open a third terminal:
+
+```bash
+cd Copilot_Server
+npm install
+npm run dev
+```
+
+Create `Copilot_Server/.env`:
+
+```env
+MCP_PORT=4100
+BMP_BACKEND_URL=http://localhost:4000/api
+```
+
+The MCP server listens on `http://127.0.0.1:4100` and exposes its MCP endpoint at `http://127.0.0.1:4100/mcp`.
+
+MCP requests must include the authenticated BMP JWT as a bearer token:
+
+```http
+Authorization: Bearer <jwt-token>
+```
+
+Available MCP tools:
+
+| Tool | Purpose |
+| --- | --- |
+| `health_check` | Confirm that the BMP MCP server is running |
+| `get_projects` | Fetch visible projects for the authenticated BMP user |
+
+The MCP server forwards the bearer token to the BMP backend and supports the `/internal/auth-check` endpoint for backend JWT verification. Project requests call `GET /api/get/project` and return project JSON.
 
 ## Frontend Routes
 
@@ -322,6 +368,8 @@ The API accepts authentication from:
 
 - the HTTP-only `token` cookie; or
 - the `Authorization: Bearer <token>` header.
+
+The Copilot MCP server also accepts the JWT through the `Authorization: Bearer <token>` header. It forwards the token to protected BMP backend routes and does not expose project data without backend authorization.
 
 Security recommendations:
 
