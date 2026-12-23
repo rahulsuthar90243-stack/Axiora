@@ -39,4 +39,43 @@ export function registerProjectTool(server: McpServer, token: string) {
       }
     },
   );
+
+  // NEW TOOL: Get Project Status
+  server.registerTool(
+    "get_project_status",
+    {
+      title: "Project Status",
+      description:
+        "Fetch project statistics grouped by status. Use when the admin asks about planned, active, on-hold, completed, or cancelled projects.",
+      inputSchema: z.object({}),
+      annotations: {
+        readOnlyHint: true,
+        openWorldHint: false,
+      },
+    },
+    async () => {
+      try {
+        const status = await callBackendApi("/api/status/card", token);
+
+        return {
+          content: [
+            {
+              type: "text",
+              text: JSON.stringify(status),
+            },
+          ],
+        };
+      } catch {
+        return {
+          content: [
+            {
+              type: "text",
+              text: "Unable to fetch project status from BMP Backend.",
+            },
+          ],
+          isError: true,
+        };
+      }
+    },
+  );
 }
