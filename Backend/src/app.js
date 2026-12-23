@@ -13,6 +13,7 @@ import expenseRouter from "./routers/deashboard.router/expenseRoutes.js"
 import revenueRouter from "./routers/deashboard.router/revenues.router.js"
 import MessageRouter from "./routers/socket.router.js"
 import copilotRoute from "./routers/copilot.router.js"
+import aiRouter from "./routers/ai.router.js"
 
 
 // import fs from "fs"
@@ -65,6 +66,7 @@ app.use("/api", managerRouter);
 app.use("/api", expenseRouter);
 app.use("/api", revenueRouter);
 app.use("/api", MessageRouter)
+app.use("/api", aiRouter);
 
 // project Router
 
