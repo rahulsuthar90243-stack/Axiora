@@ -22,19 +22,22 @@ export const projectTools = [
     },
   },
 
+
+  
+
   // Tool 3: Get project by ID (Example with inputSchema)
-  {
-    name: "get_project_by_id",
-    description: "Fetch a specific project using its project ID.",
-    parameters: {
-      type: Type.OBJECT,
-      properties: {
-        projectId:{
-          type: Type.STRING,
-          description: "The ID of the project to fetch.",
-        },
-      },
-      required: ["projectId"],
-    },
-  },
+//   {
+//     name: "get_project_by_id",
+//     description: "Fetch a specific project using its project ID.",
+//     parameters: {
+//       type: Type.OBJECT,
+//       properties: {
+//         projectId:{
+//           type: Type.STRING,
+//           description: "The ID of the project to fetch.",
+//         },
+//       },
+//       required: ["projectId"],
+//     },
+//   },
 ];
