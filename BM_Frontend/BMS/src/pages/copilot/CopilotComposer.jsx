@@ -71,7 +71,7 @@ export default function CopilotComposer({
       </div>
 
       <p className="mt-2.5 text-center text-[11px] text-slate-400">
-        AI can make mistakes. Check important data.
+        AI-generated insights may contain errors. Always verify important business information.
       </p>
     </div>
   );
