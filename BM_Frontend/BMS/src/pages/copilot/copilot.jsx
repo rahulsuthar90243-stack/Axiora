@@ -1,14 +1,19 @@
 import { useMemo, useState } from "react";
-import { Folder, Plus, Sparkles, Ticket, UsersRound, Wallet } from "lucide-react";
+import {
+  Folder,
+  Plus,
+  // Sparkles,
+  Bot,
+  Ticket,
+  UsersRound,
+  Wallet,
+} from "lucide-react";
 import { useAuth } from "../../context/AuthContext.jsx";
 import CopilotComposer from "./CopilotComposer.jsx";
 import CopilotMessageCard from "./CopilotMessageCard.jsx";
 import CopilotSidebar from "./CopilotSidebar.jsx";
-import {
-  INITIAL_CONVERSATIONS,
-  QUICK_PROMPTS,
-  buildReplyForPrompt,
-} from "./copilotData.js";
+import { QUICK_PROMPTS } from "./copilotData.js";
+import { API_BASE_URL } from "../../config/api.js";
 
 const PROMPT_ICONS = {
   projects: { Icon: Folder, color: "text-violet-600" },
@@ -19,8 +24,8 @@ const PROMPT_ICONS = {
 
 export default function CopilotPage() {
   const { user } = useAuth();
-  const [conversations, setConversations] = useState(INITIAL_CONVERSATIONS);
-  const [activeId, setActiveId] = useState(INITIAL_CONVERSATIONS[0].id);
+  const [conversations, setConversations] = useState([]);
+  const [activeId, setActiveId] = useState(null);
   const [enabledScopes, setEnabledScopes] = useState(
     () => new Set(["projects", "tickets", "employees", "finance"]),
   );
@@ -32,7 +37,9 @@ export default function CopilotPage() {
 
   const activeConversation = useMemo(
     () =>
-      conversations.find((conv) => conv.id === activeId) || conversations[0],
+      conversations.find((conv) => conv.id === activeId) ||
+      conversations[0] ||
+      null,
     [conversations, activeId],
   );
 
@@ -66,7 +73,7 @@ export default function CopilotPage() {
     setDraft("");
   }
 
-  function handleSend(customPrompt) {
+  async function handleSend(customPrompt) {
     const text = (customPrompt ?? draft).trim();
     if (!text) return;
 
@@ -75,25 +82,104 @@ export default function CopilotPage() {
       role: "user",
       text,
     };
-    const replyMsg = buildReplyForPrompt(text);
 
-    setConversations((prev) =>
-      prev.map((conv) =>
-        conv.id === activeConversation.id
-          ? {
-              ...conv,
-              title:
-                conv.messages.length === 0
-                  ? text.slice(0, 32) + (text.length > 32 ? "..." : "")
-                  : conv.title,
-              time: "Just now",
-              messages: [...conv.messages, userMsg, replyMsg],
-            }
-          : conv,
-      ),
-    );
+    const botMsgId = `msg-a-${Date.now()}`;
+    const loadingMsg = {
+      id: botMsgId,
+      role: "assistant",
+      summaryParts: [{ text: "Thinking...", bold: false }],
+    };
+
+    const targetConvId = activeConversation?.id ?? `conv-${Date.now()}`;
+
+    if (!activeConversation) {
+      const newConv = {
+        id: targetConvId,
+        title: text.slice(0, 32) + (text.length > 32 ? "..." : ""),
+        module: "Workspace",
+        time: "Just now",
+        queueLabel: "All Modules: Ready",
+        messages: [userMsg, loadingMsg],
+      };
+      setConversations((prev) => [newConv, ...prev]);
+      setActiveId(targetConvId);
+    } else {
+      setConversations((prev) =>
+        prev.map((conv) =>
+          conv.id === targetConvId
+            ? {
+                ...conv,
+                title:
+                  conv.messages.length === 0
+                    ? text.slice(0, 32) + (text.length > 32 ? "..." : "")
+                    : conv.title,
+                time: "Just now",
+                messages: [...conv.messages, userMsg, loadingMsg],
+              }
+            : conv,
+        ),
+      );
+    }
 
     if (!customPrompt) setDraft("");
+
+    try {
+      const res = await fetch(`${API_BASE_URL}/ai-chat`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: text }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || "AI response failed");
+      }
+
+      setConversations((prev) =>
+        prev.map((conv) =>
+          conv.id === targetConvId
+            ? {
+                ...conv,
+                messages: conv.messages.map((msg) =>
+                  msg.id === botMsgId
+                    ? {
+                        ...msg,
+                        summaryParts: [
+                          { text: data.reply || "No reply", bold: false },
+                        ],
+                        ui: data.ui || null,
+                      }
+                    : msg,
+                ),
+              }
+            : conv,
+        ),
+      );
+    } catch (error) {
+      setConversations((prev) =>
+        prev.map((conv) =>
+          conv.id === targetConvId
+            ? {
+                ...conv,
+                messages: conv.messages.map((msg) =>
+                  msg.id === botMsgId
+                    ? {
+                        ...msg,
+                        summaryParts: [
+                          {
+                            text: error.message || "Something went wrong.",
+                            bold: false,
+                          },
+                        ],
+                      }
+                    : msg,
+                ),
+              }
+            : conv,
+        ),
+      );
+    }
   }
 
   function handleToggleConfirm(messageId) {
@@ -163,7 +249,7 @@ export default function CopilotPage() {
     <div className="flex h-full min-h-0 w-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm md:flex-row">
       <CopilotSidebar
         conversations={conversations}
-        activeConversationId={activeConversation.id}
+        activeConversationId={activeConversation?.id ?? null}
         onSelectConversation={setActiveId}
         onNewChat={handleNewChat}
         enabledScopes={enabledScopes}
@@ -175,17 +261,17 @@ export default function CopilotPage() {
         <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-3 sm:px-6">
           <div className="flex flex-wrap items-center gap-2.5">
             <span
-              className="flex size-8 items-center justify-center rounded-lg bg-blue-600 text-white shadow-xs"
-              aria-hidden="true"
-            >
-              <Sparkles className="size-4" />
-            </span>
+        className="mt-1 flex size-8 shrink-0 items-center justify-center rounded-lg shadow-xs"
+        aria-hidden="true"
+      >
+        <Bot className="size-5" />
+      </span>
             <h1 className="text-sm font-semibold text-slate-900">
               AXIORA Copilot
             </h1>
             <span className="inline-flex items-center gap-1.5 rounded-md border border-violet-200 bg-violet-50 px-2.5 py-1 text-xs font-medium text-violet-700">
               <Folder className="size-3.5" aria-hidden="true" />
-              {activeConversation.queueLabel}
+              {activeConversation?.queueLabel || "All Modules: Ready"}
             </span>
           </div>
 
@@ -231,7 +317,7 @@ export default function CopilotPage() {
           <p className="text-sm text-slate-600">
             Good morning,{" "}
             <strong className="font-semibold text-slate-900">{userName}</strong>{" "}
-            — connected to Projects, Tickets, Employees, and Finance.
+            — I'm your AXIORA Business Assistant.
           </p>
 
           <div className="mt-3 flex flex-wrap gap-2">
@@ -254,17 +340,18 @@ export default function CopilotPage() {
 
         {/* Message Thread */}
         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-6">
-          {activeConversation.messages.length === 0 ? (
+          {!activeConversation || activeConversation.messages.length === 0 ? (
             <div className="flex h-full min-h-[220px] flex-col items-center justify-center text-center">
               <span className="flex size-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-                <Sparkles className="size-5" />
+                <Bot className="size-5" />
               </span>
               <p className="mt-3 text-sm font-semibold text-slate-800">
-                Start a new conversation
+                Your Business, One Conversation Away.
               </p>
               <p className="mt-1 max-w-sm text-xs text-slate-500">
-                Ask about project blockers, overdue tickets, team capacity, or
-                monthly expenses using the prompt chips above.
+                Ask AXIORA Copilot to retrieve business information, analyze
+                workspace data, and provide actionable insights across your
+                connected modules.
               </p>
             </div>
           ) : (

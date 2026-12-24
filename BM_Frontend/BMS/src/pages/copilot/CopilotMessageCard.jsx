@@ -1,3 +1,5 @@
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import {
   BookmarkPlus,
   Check,
@@ -6,6 +8,7 @@ import {
   Folder,
   RotateCcw,
   Sparkles,
+  Bot,
   ThumbsDown,
   ThumbsUp,
   Ticket,
@@ -13,6 +16,7 @@ import {
   Wallet,
   Zap,
 } from "lucide-react";
+import EntityCardGrid from "./EntityCardGrid";
 
 const TAG_STYLES = {
   violet: "bg-violet-50 text-violet-700 border-violet-200",
@@ -60,10 +64,10 @@ export default function CopilotMessageCard({
   return (
     <div className="flex items-start gap-3">
       <span
-        className="mt-1 flex size-8 shrink-0 items-center justify-center rounded-lg bg-slate-900 text-blue-400 shadow-xs"
+        className="mt-1 flex size-8 shrink-0 items-center justify-center rounded-lg shadow-xs"
         aria-hidden="true"
       >
-        <Sparkles className="size-4" />
+        <Bot className="size-5" />
       </span>
 
       <div className="min-w-0 flex-1 space-y-2.5">
@@ -87,17 +91,74 @@ export default function CopilotMessageCard({
         )}
 
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-          <p className="text-sm leading-relaxed text-slate-700">
-            {message.summaryParts?.map((part, index) =>
-              part.bold ? (
-                <strong key={index} className="font-semibold text-slate-900">
-                  {part.text}
-                </strong>
-              ) : (
-                <span key={index}>{part.text}</span>
-              ),
-            )}
-          </p>
+          <div className="space-y-2 text-sm leading-relaxed text-slate-700">
+            <ReactMarkdown
+              remarkPlugins={[remarkGfm]}
+              components={{
+                h1: ({ children }) => (
+                  <h1 className="mt-3 text-base font-semibold text-slate-900 first:mt-0">
+                    {children}
+                  </h1>
+                ),
+                h2: ({ children }) => (
+                  <h2 className="mt-3 text-sm font-semibold text-slate-900 first:mt-0">
+                    {children}
+                  </h2>
+                ),
+                h3: ({ children }) => (
+                  <h3 className="mt-2.5 text-sm font-semibold text-slate-900 first:mt-0">
+                    {children}
+                  </h3>
+                ),
+                p: ({ children }) => <p className="leading-relaxed">{children}</p>,
+                ul: ({ children }) => (
+                  <ul className="list-disc space-y-1 pl-5">{children}</ul>
+                ),
+                ol: ({ children }) => (
+                  <ol className="list-decimal space-y-1 pl-5">{children}</ol>
+                ),
+                li: ({ children }) => <li className="leading-relaxed">{children}</li>,
+                strong: ({ children }) => (
+                  <strong className="font-semibold text-slate-900">{children}</strong>
+                ),
+                code: ({ children }) => (
+                  <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-800">
+                    {children}
+                  </code>
+                ),
+                pre: ({ children }) => (
+                  <pre className="overflow-x-auto rounded-lg bg-slate-900 p-3 text-xs text-slate-100">
+                    {children}
+                  </pre>
+                ),
+                table: ({ children }) => (
+                  <div className="overflow-x-auto">
+                    <table className="w-full border-collapse text-left text-xs">
+                      {children}
+                    </table>
+                  </div>
+                ),
+                th: ({ children }) => (
+                  <th className="border-b border-slate-200 px-2 py-1.5 font-semibold text-slate-900">
+                    {children}
+                  </th>
+                ),
+                td: ({ children }) => (
+                  <td className="border-b border-slate-100 px-2 py-1.5 text-slate-700">
+                    {children}
+                  </td>
+                ),
+              }}
+            >
+              {(message.summaryParts || [])
+                .map((part) => (part.bold ? `**${part.text}**` : part.text))
+                .join("")}
+            </ReactMarkdown>
+          </div>
+
+          {message.ui?.type === "cards" && message.ui?.items?.length > 0 && (
+            <EntityCardGrid items={message.ui.items} />
+          )}
 
           {message.rows?.length > 0 && (
             <div className="mt-4 overflow-x-auto">

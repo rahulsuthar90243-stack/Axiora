@@ -13,11 +13,12 @@ export const chatWithAI = async (req, res) => {
 
     // Get JWT from cookie
     const token = req.cookies.token
-    const reply = await askGemini(message, token);
+    const { reply, ui } = await askGemini(message, token);
 
     return res.status(200).json({
       success: true,
       reply,
+      ui,
     });
 
   } catch (error) {

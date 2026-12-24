@@ -33,36 +33,42 @@ export default function CopilotSidebar({
           </button>
         </div>
 
-        <ul className="space-y-1.5">
-          {conversations.map((conv) => {
-            const isActive = conv.id === activeConversationId;
-            return (
-              <li key={conv.id}>
-                <button
-                  type="button"
-                  onClick={() => onSelectConversation(conv.id)}
-                  className={`w-full cursor-pointer rounded-lg px-3 py-2.5 text-left outline-none transition focus-visible:ring-2 focus-visible:ring-blue-400 ${
-                    isActive
-                      ? "border border-blue-200 bg-blue-50/70"
-                      : "border border-transparent hover:bg-slate-50"
-                  }`}
-                >
-                  <p
-                    className={`truncate text-xs font-semibold ${
-                      isActive ? "text-blue-700" : "text-slate-800"
+        {conversations.length === 0 ? (
+          <p className="rounded-lg border border-dashed border-slate-200 px-3 py-4 text-center text-xs text-slate-400">
+            Your conversations will appear here.
+          </p>
+        ) : (
+          <ul className="space-y-1.5">
+            {conversations.map((conv) => {
+              const isActive = conv.id === activeConversationId;
+              return (
+                <li key={conv.id}>
+                  <button
+                    type="button"
+                    onClick={() => onSelectConversation(conv.id)}
+                    className={`w-full cursor-pointer rounded-lg px-3 py-2.5 text-left outline-none transition focus-visible:ring-2 focus-visible:ring-blue-400 ${
+                      isActive
+                        ? "border border-blue-200 bg-blue-50/70"
+                        : "border border-transparent hover:bg-slate-50"
                     }`}
                   >
-                    {conv.title}
-                  </p>
-                  <div className="mt-1 flex items-center justify-between text-[11px] text-slate-400">
-                    <span>{conv.module}</span>
-                    <span>{conv.time}</span>
-                  </div>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+                    <p
+                      className={`truncate text-xs font-semibold ${
+                        isActive ? "text-blue-700" : "text-slate-800"
+                      }`}
+                    >
+                      {conv.title}
+                    </p>
+                    <div className="mt-1 flex items-center justify-between text-[11px] text-slate-400">
+                      <span>{conv.module}</span>
+                      <span>{conv.time}</span>
+                    </div>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
 
       <div className="border-t border-slate-100 p-4">
