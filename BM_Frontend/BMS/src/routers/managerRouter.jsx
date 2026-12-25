@@ -2,6 +2,7 @@ import {
   Navigate,
   Outlet,
   Route,
+  Router,
   createRoutesFromElements,
   useLocation,
 } from 'react-router-dom';
@@ -16,6 +17,7 @@ import TaskPage from '../pages/manager/task/taskPage.jsx';
 import Report from '../pages/manager/report/report.jsx';
 import SettingsPage from '../pages/admin/settingPage/setting.tsx';
 import MessagesPage from '../pages/MessagesPage/messagePage.jsx';
+import Copilot from "../pages/copilot/copilot.jsx"
 
 function RequireManagerRole() {
   const { user, loading } = useAuth();
@@ -55,6 +57,7 @@ export default createRoutesFromElements(
     >
       <Route id="manager-home" index element={<Navigate to="dashboard" replace />} />
       <Route id="manager-dashboard" path="dashboard" element={<ManagerDashboard />} />
+      <Route id="manager-ai-copilot" path="ai-copilot" element={<Copilot/>} />
       <Route id="manager-projects" path="projects" element={<ProjectPage />} />
       <Route id="manager-team-members" path="team-members" element={<TeamMembersPage />} />
       <Route id="manager-tasks" path="tasks" element={<TaskPage />} />
