@@ -1,4 +1,11 @@
-import { Folder, SquarePen, Ticket, UsersRound, Wallet } from "lucide-react";
+import {
+  Folder,
+  SquarePen,
+  Ticket,
+  Trash2,
+  UsersRound,
+  Wallet,
+} from "lucide-react";
 import { MODULE_SCOPES } from "./copilotData.js";
 
 const SCOPE_ICONS = {
@@ -10,8 +17,13 @@ const SCOPE_ICONS = {
 
 export default function CopilotSidebar({
   conversations,
+  historyLoading,
+  historyError,
+  deleteError,
+  deletingConversationId,
   activeConversationId,
   onSelectConversation,
+  onDeleteConversation,
   onNewChat,
   enabledScopes,
   onToggleScope,
@@ -33,41 +45,77 @@ export default function CopilotSidebar({
           </button>
         </div>
 
-        {conversations.length === 0 ? (
+        {historyLoading ? (
           <p className="rounded-lg border border-dashed border-slate-200 px-3 py-4 text-center text-xs text-slate-400">
-            Your conversations will appear here.
+            Loading conversation history...
+          </p>
+        ) : historyError ? (
+          <p
+            role="alert"
+            className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-4 text-center text-xs text-rose-700"
+          >
+            {historyError}
           </p>
         ) : (
-          <ul className="space-y-1.5">
-            {conversations.map((conv) => {
-              const isActive = conv.id === activeConversationId;
-              return (
-                <li key={conv.id}>
-                  <button
-                    type="button"
-                    onClick={() => onSelectConversation(conv.id)}
-                    className={`w-full cursor-pointer rounded-lg px-3 py-2.5 text-left outline-none transition focus-visible:ring-2 focus-visible:ring-blue-400 ${
-                      isActive
-                        ? "border border-blue-200 bg-blue-50/70"
-                        : "border border-transparent hover:bg-slate-50"
-                    }`}
-                  >
-                    <p
-                      className={`truncate text-xs font-semibold ${
-                        isActive ? "text-blue-700" : "text-slate-800"
+          <>
+            {deleteError && (
+              <p
+                role="alert"
+                className="mb-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700"
+              >
+                {deleteError}
+              </p>
+            )}
+            {conversations.length === 0 ? (
+              <p className="rounded-lg border border-dashed border-slate-200 px-3 py-4 text-center text-xs text-slate-400">
+                Your conversations will appear here.
+              </p>
+            ) : (
+              <ul className="space-y-1.5">
+                {conversations.map((conv) => {
+                  const isActive = conv.id === activeConversationId;
+                  return (
+                    <li
+                      key={conv.id}
+                      className={`group flex items-center rounded-lg border ${
+                        isActive
+                          ? "border-blue-200 bg-blue-50/70"
+                          : "border-transparent hover:bg-slate-50"
                       }`}
                     >
-                      {conv.title}
-                    </p>
-                    <div className="mt-1 flex items-center justify-between text-[11px] text-slate-400">
-                      <span>{conv.module}</span>
-                      <span>{conv.time}</span>
-                    </div>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+                      <button
+                        type="button"
+                        onClick={() => onSelectConversation(conv.id)}
+                        className="min-w-0 flex-1 cursor-pointer px-3 py-2.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+                      >
+                        <p
+                          className={`truncate text-xs font-semibold ${
+                            isActive ? "text-blue-700" : "text-slate-800"
+                          }`}
+                        >
+                          {conv.title}
+                        </p>
+                        <div className="mt-1 flex items-center justify-between text-[11px] text-slate-400">
+                          <span>{conv.module}</span>
+                          <span>{conv.time}</span>
+                        </div>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onDeleteConversation(conv)}
+                        disabled={deletingConversationId === conv.id}
+                        aria-label={`Delete conversation ${conv.title}`}
+                        title="Delete conversation"
+                        className="mr-1.5 inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 disabled:cursor-wait disabled:opacity-50"
+                      >
+                        <Trash2 className="size-4" aria-hidden="true" />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </>
         )}
       </div>
 
