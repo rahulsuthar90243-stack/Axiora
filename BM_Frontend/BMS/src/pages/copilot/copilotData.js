@@ -28,7 +28,7 @@ export const MODULE_SCOPES = [
 export const QUICK_PROMPTS = [
   {
     id: "prompt-blockers",
-    label: "Show my active projects and their current status.",
+    label: "Show my projects and their current status.",
     scope: "projects",
   },
   {
@@ -43,7 +43,7 @@ export const QUICK_PROMPTS = [
   },
   {
     id: "prompt-expenses",
-    label: "Give me a summary of business expenses and revenue.",
+    label: "Which tasks are overdue?",
     scope: "finance",
   },
 ];
