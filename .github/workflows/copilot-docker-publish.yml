@@ -1,0 +1,88 @@
+name: AXIORA Copilot Production CI/CD
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "Copilot_Server/**"
+      - ".github/workflows/copilot-docker-publish.yml"
+
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "Copilot_Server/**"
+      - ".github/workflows/copilot-docker-publish.yml"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test Copilot Server
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Dependencies
+        working-directory: Copilot_Server
+        run: npm ci
+
+      - name: Run Typecheck
+        working-directory: Copilot_Server
+        run: npm run typecheck
+
+      - name: Run Tests
+        working-directory: Copilot_Server
+        run: npm test --if-present
+
+  build-and-push:
+    name: Build and Push Docker Image
+    needs: test
+
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Extract Docker Metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ secrets.DOCKERHUB_USERNAME }}/axiora-copilot
+          tags: |
+            type=raw,value=latest
+            type=sha
+
+      - name: Build and Push Docker Image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./Copilot_Server
+          file: ./Copilot_Server/Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
