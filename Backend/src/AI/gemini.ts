@@ -129,9 +129,16 @@ async function extractMatchedEntityReply(
 }
 
 // Function to send message to Gemini
-export const askGemini = async (message: string, token: string) => {
-  // Store complete conversation history for Gemini
+export const askGemini = async (
+  message: string,
+  token: string,
+  history: { role: "user" | "assistant"; text: string }[] = [],
+) => {
   const contents: any[] = [
+    ...history.map(({ role, text }) => ({
+      role: role === "assistant" ? "model" : "user",
+      parts: [{ text }],
+    })),
     {
       role: "user",
       parts: [{ text: message }],

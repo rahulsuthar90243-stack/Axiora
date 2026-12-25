@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Folder,
   Plus,
@@ -14,6 +14,10 @@ import CopilotMessageCard from "./CopilotMessageCard.jsx";
 import CopilotSidebar from "./CopilotSidebar.jsx";
 import { QUICK_PROMPTS } from "./copilotData.js";
 import { API_BASE_URL } from "../../config/api.js";
+import {
+  deleteChatHistory,
+  getAIChatHistory,
+} from "../../services/ai_server.js";
 
 const PROMPT_ICONS = {
   projects: { Icon: Folder, color: "text-violet-600" },
@@ -25,11 +29,14 @@ const PROMPT_ICONS = {
 export default function CopilotPage() {
   const { user } = useAuth();
   const [conversations, setConversations] = useState([]);
+  const [historyLoading, setHistoryLoading] = useState(true);
+  const [historyError, setHistoryError] = useState("");
+  const [deleteError, setDeleteError] = useState("");
+  const [deletingConversationId, setDeletingConversationId] = useState(null);
   const [activeId, setActiveId] = useState(null);
   const [enabledScopes, setEnabledScopes] = useState(
     () => new Set(["projects", "tickets", "employees", "finance"]),
   );
-  const [panelMode, setPanelMode] = useState("expanded");
   const [draft, setDraft] = useState("");
   const [copiedId, setCopiedId] = useState(null);
   const [savedIds, setSavedIds] = useState(() => new Set());
@@ -45,6 +52,51 @@ export default function CopilotPage() {
 
   const userName = user?.username || user?.name || "dev";
   const userInitial = userName.charAt(0).toUpperCase();
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadHistory() {
+      try {
+        const chats = await getAIChatHistory();
+        if (cancelled) return;
+
+        setConversations(
+          (Array.isArray(chats) ? chats : []).map((chat) => ({
+            id: chat._id,
+            chatId: chat._id,
+            title: chat.title || "Copilot conversation",
+            module: chat.module || "Workspace",
+            time: chat.updatedAt
+              ? new Date(chat.updatedAt).toLocaleDateString()
+              : "",
+            queueLabel: "All Modules: Ready",
+            messages: (chat.messages || []).map((message, index) => ({
+              id: message._id || `${chat._id}-${index}`,
+              role: message.role,
+              text: message.text,
+              summaryParts:
+                message.role === "assistant"
+                  ? [{ text: message.text, bold: false }]
+                  : undefined,
+              ui: message.ui || null,
+            })),
+          })),
+        );
+      } catch (error) {
+        if (!cancelled) {
+          setHistoryError(error.message || "Unable to load conversation history.");
+        }
+      } finally {
+        if (!cancelled) setHistoryLoading(false);
+      }
+    }
+
+    loadHistory();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   function handleToggleScope(scopeId) {
     setEnabledScopes((prev) => {
@@ -73,6 +125,31 @@ export default function CopilotPage() {
     setDraft("");
   }
 
+  async function handleDeleteConversation(conversation) {
+    setDeleteError("");
+    setDeletingConversationId(conversation.id);
+
+    try {
+      if (conversation.chatId) {
+        await deleteChatHistory(conversation.chatId);
+      }
+
+      setConversations((prev) =>
+        prev.filter((item) => item.id !== conversation.id),
+      );
+      if (activeId === conversation.id) {
+        const nextConversation = conversations.find(
+          (item) => item.id !== conversation.id,
+        );
+        setActiveId(nextConversation?.id ?? null);
+      }
+    } catch (error) {
+      setDeleteError(error.message || "Unable to delete conversation.");
+    } finally {
+      setDeletingConversationId(null);
+    }
+  }
+
   async function handleSend(customPrompt) {
     const text = (customPrompt ?? draft).trim();
     if (!text) return;
@@ -91,6 +168,7 @@ export default function CopilotPage() {
     };
 
     const targetConvId = activeConversation?.id ?? `conv-${Date.now()}`;
+    const targetChatId = activeConversation?.chatId;
 
     if (!activeConversation) {
       const newConv = {
@@ -128,7 +206,10 @@ export default function CopilotPage() {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text }),
+        body: JSON.stringify({
+          message: text,
+          ...(targetChatId ? { conversationId: targetChatId } : {}),
+        }),
       });
 
       const data = await res.json().catch(() => ({}));
@@ -141,6 +222,7 @@ export default function CopilotPage() {
           conv.id === targetConvId
             ? {
                 ...conv,
+                chatId: data.chatId || conv.chatId,
                 messages: conv.messages.map((msg) =>
                   msg.id === botMsgId
                     ? {
@@ -246,11 +328,16 @@ export default function CopilotPage() {
   }
 
   return (
-    <div className="flex h-full min-h-0 w-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm md:flex-row">
+    <div className="-m-4 flex h-[calc(100%+2rem)] min-h-0 w-[calc(100%+2rem)] flex-col overflow-hidden bg-white sm:-m-6 sm:h-[calc(100%+3rem)] sm:w-[calc(100%+3rem)] md:flex-row">
       <CopilotSidebar
         conversations={conversations}
+        historyLoading={historyLoading}
+        historyError={historyError}
+        deleteError={deleteError}
+        deletingConversationId={deletingConversationId}
         activeConversationId={activeConversation?.id ?? null}
         onSelectConversation={setActiveId}
+        onDeleteConversation={handleDeleteConversation}
         onNewChat={handleNewChat}
         enabledScopes={enabledScopes}
         onToggleScope={handleToggleScope}
@@ -276,31 +363,6 @@ export default function CopilotPage() {
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50/70 p-0.5">
-              <button
-                type="button"
-                onClick={() => setPanelMode("expanded")}
-                className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition ${
-                  panelMode === "expanded"
-                    ? "bg-white text-slate-900 shadow-xs"
-                    : "text-slate-500 hover:text-slate-700"
-                }`}
-              >
-                Expanded
-              </button>
-              <button
-                type="button"
-                onClick={() => setPanelMode("side")}
-                className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition ${
-                  panelMode === "side"
-                    ? "bg-white text-slate-900 shadow-xs"
-                    : "text-slate-500 hover:text-slate-700"
-                }`}
-              >
-                Side panel
-              </button>
-            </div>
-
             <button
               type="button"
               onClick={handleNewChat}
