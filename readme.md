@@ -9,10 +9,11 @@ The repository contains:
 - JWT-based authentication;
 - role-based access control;
 - Socket.IO realtime messaging and notifications;
-- OpenAPI 3 API documentation.
-- MCP server integration for authenticated AXIORA Copilot.
+- OpenAPI 3 API documentation;
+- a TypeScript MCP server (`Copilot_Server`) for authenticated AXIORA Copilot;
+- Dockerfiles and GitHub Actions CI/CD workflows for containerized deployment.
 
-![Axiora business operations platform preview](./BM_Frontend/BMS/src/assets/AXIORAPlatform.png)
+![Axiora business operations platform preview](./BM_Frontend/BMS/src/assets/AXIORA_Banner.png)
 
 ## Core Features
 
@@ -31,7 +32,7 @@ The repository contains:
 - Revenue, expense, invoice, and payment management.
 - Settings and account profile management.
 - AXIORA Copilot workspace in the admin portal (`/admin/ai-copilot`) with conversation history, module scope toggles, and structured action cards.
-- MCP tools for server health checks and authenticated BMP project retrieval.
+- MCP tools for server health checks and authenticated retrieval of BMP projects, project statuses, tasks, tickets, and users.
 - Embedded OpenAPI documentation portal.
 
 ## Technology Stack
@@ -45,11 +46,17 @@ The repository contains:
 | Database | MongoDB, Mongoose |
 | Authentication | JWT, bcrypt, HTTP-only cookies |
 | API documentation | OpenAPI 3 JSON |
-| MCP and AI integration | Model Context Protocol SDK, Zod |
+| MCP and AI integration | TypeScript, Model Context Protocol SDK, Google GenAI, Zod |
+| Containers and CI/CD | Docker (`node:22-alpine`), GitHub Actions |
 
 ## Project Structure
 
 ```text
+.github/
+  workflows/
+    docker-publish.yml
+    copilot-docker-publish.yml
+
 BM_Frontend/BMS/
   src/
     App.jsx
@@ -64,6 +71,8 @@ BM_Frontend/BMS/
   package.json
 
 Backend/
+  Dockerfile
+  .Dockerignore
   server.js
   src/
     app.js
@@ -78,12 +87,21 @@ Backend/
   package.json
 
 Copilot_Server/
+  Dockerfile
+  .dockerignore
+  tsconfig.json
   src/
     index.ts
     mcp/
       server.ts
       tools/
+        health.tool.ts
+        project.tool.ts
+        task.tool.ts
+        ticket.tool.ts
+        user.tool.ts
     services/
+      backendAPI.ts
   package.json
 
 testing.md
@@ -92,9 +110,10 @@ readme.md
 
 ## Requirements
 
-- Node.js 18 or newer
+- Node.js 22 or newer (recommended; matches Docker and CI/CD)
 - npm
 - MongoDB, local or hosted
+- Docker (optional, for containerized deployment)
 
 ## Local Development
 
@@ -114,9 +133,10 @@ DB_NAME=business_management
 JWT_SECRET=replace_with_a_long_random_secret
 NODE_ENV=development
 CLIENT_URL=http://localhost:5173
+COPILOT_SERVER_URL=http://localhost:4100
 ```
 
-`MONGODB_URL` and `JWT_SECRET` are required. `DB_NAME` selects the MongoDB database name.
+`MONGODB_URL` and `JWT_SECRET` are required. `DB_NAME` selects the MongoDB database name, and `COPILOT_SERVER_URL` points to the Copilot MCP server.
 
 Start the API and Socket.IO server:
 
@@ -153,11 +173,14 @@ VITE_SOCKET_URL=http://localhost:4000
 
 The frontend reads `VITE_API_URL` (or `VITE_API_BASE_URL`) and adds `/api` automatically; either variable can include `/api` already. The legacy `REACT_APP_API_BASE_URL` variable is also supported.
 
-### Production deployment
+### Production and Docker deployment
 
-- In Vercel, set `VITE_API_URL` to the public Render backend origin, for example `https://your-service.onrender.com` (do not use `localhost`). Redeploy the frontend after changing its environment variables.
-- In Render, set `CLIENT_URL` to the exact public Vercel origin, for example `https://your-project.vercel.app` (no trailing slash). This origin is used for both API and Socket.IO CORS.
-- Make sure the Render service has `MONGODB_URL` and `JWT_SECRET` configured as well.
+- **Frontend (Vercel)**: Set `VITE_API_URL` to the public Render backend origin (for example `https://your-service.onrender.com`, without `localhost`) and redeploy after updating environment variables.
+- **Backend (Render / Docker)**: Built from `Backend/Dockerfile` (exposes port `2000`). Set `CLIENT_URL` to the exact public Vercel origin (no trailing slash), plus `MONGODB_URL`, `JWT_SECRET`, and `COPILOT_SERVER_URL`.
+- **Copilot Server (Render / Docker)**: Built from `Copilot_Server/Dockerfile` (exposes port `4100`, binds to `0.0.0.0` and reads `PORT` or `MCP_PORT`). Set `BMP_BACKEND_URL` to your backend `/api` URL (for example `https://your-backend.onrender.com/api`).
+- **CI/CD**:
+  - `.github/workflows/docker-publish.yml` tests `Backend` and pushes `<dockerhub-username>/axiora-backend` on `main`.
+  - `.github/workflows/copilot-docker-publish.yml` typechecks/tests `Copilot_Server` and pushes `<dockerhub-username>/axiora-copilot` on `main`.
 
 ### 3. Configure and start the Copilot MCP server
 
@@ -176,7 +199,7 @@ MCP_PORT=4100
 BMP_BACKEND_URL=http://localhost:4000/api
 ```
 
-The MCP server listens on `http://127.0.0.1:4100` and exposes its MCP endpoint at `http://127.0.0.1:4100/mcp`.
+The MCP server listens on `0.0.0.0` (using `PORT`, `MCP_PORT`, or `4100` by default) and exposes its MCP endpoint at `/mcp`.
 
 MCP requests must include the authenticated BMP JWT as a bearer token:
 
@@ -190,8 +213,12 @@ Available MCP tools:
 | --- | --- |
 | `health_check` | Confirm that the BMP MCP server is running |
 | `get_projects` | Fetch visible projects for the authenticated BMP user |
+| `get_project_status` | Fetch project status summary |
+| `get_tasks` | Fetch visible tasks for the authenticated BMP user |
+| `get_tickets` | Fetch visible tickets for the authenticated BMP user |
+| `get_users` | Fetch company users for the authenticated BMP user |
 
-The MCP server forwards the bearer token to the BMP backend and supports the `/internal/auth-check` endpoint for backend JWT verification. Project requests call `GET /api/get/project` and return project JSON.
+The MCP server forwards the bearer token to the BMP backend for authentication and authorization before returning any workspace data.
 
 ## Frontend Routes
 
