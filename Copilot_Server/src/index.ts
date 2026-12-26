@@ -76,9 +76,10 @@ app.all("/mcp", (req, res) => {
 });
 
 // 5. Start MCP Server
-const PORT = Number(process.env.MCP_PORT ?? 4100);
+const PORT = Number(process.env.PORT ?? process.env.MCP_PORT ?? 4100);
+const HOST = process.env.HOST ?? "0.0.0.0";
 
-app.listen(PORT, "127.0.0.1", () => {
-  console.log(`BMP MCP Server running on port ${PORT}`);
-  console.log(`MCP Endpoint: http://127.0.0.1:${PORT}/mcp`);
+app.listen(PORT, HOST, () => {
+  console.log(`BMP MCP Server running on http://${HOST}:${PORT}`);
+  console.log(`MCP Endpoint: http://${HOST}:${PORT}/mcp`);
 });
