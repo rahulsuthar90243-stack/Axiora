@@ -20,7 +20,10 @@ const handler = createMcpHandler((ctx) => {
 });
 
 // 2. Create Express application
-const app = createMcpExpressApp();
+const HOST = process.env.HOST ?? "0.0.0.0";
+const PORT = Number(process.env.PORT ?? process.env.MCP_PORT ?? 4100);
+
+const app = createMcpExpressApp({ host: HOST });
 
 app.use(cookieParser());
 
@@ -76,9 +79,6 @@ app.all("/mcp", (req, res) => {
 });
 
 // 5. Start MCP Server
-const PORT = Number(process.env.PORT ?? process.env.MCP_PORT ?? 4100);
-const HOST = process.env.HOST ?? "0.0.0.0";
-
 app.listen(PORT, HOST, () => {
   console.log(`BMP MCP Server running on http://${HOST}:${PORT}`);
   console.log(`MCP Endpoint: http://${HOST}:${PORT}/mcp`);
